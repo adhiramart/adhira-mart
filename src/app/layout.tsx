@@ -4,6 +4,7 @@ import Navbar from "../modules/components/common/Navbar";
 import Footer from "../modules/components/common/Footer";
 import { CartProvider } from "@/modules/context/CartContext";
 import CartDrawer from "@/modules/components/cart/CartDrawer";
+import { getShopifyCollections } from "@/lib/products";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -29,7 +30,9 @@ export const viewport: Viewport = {
   themeColor: "#FAF7F2",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const collections = await getShopifyCollections().catch(() => []);
+
   return (
     <html
       lang="en"
@@ -37,7 +40,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="min-h-full flex flex-col bg-[#FAF7F2] text-primary overflow-x-clip">
         <CartProvider>
-          <Navbar />
+          <Navbar initialCollections={collections} />
           <main className="flex-1">{children}</main>
           <Footer />
           <CartDrawer />

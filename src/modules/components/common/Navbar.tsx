@@ -4,63 +4,13 @@ import React, { useState, useEffect, useRef, useSyncExternalStore } from "react"
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCart } from "@/modules/context/CartContext";
+import type { ShopifyCollection } from "@/lib/products";
 
-interface CategoryItem {
-  label: string;
-  href: string;
+interface NavbarProps {
+  initialCollections?: ShopifyCollection[];
 }
 
-const PRIMARY_CATEGORIES: CategoryItem[] = [
-  { label: "Home Decor", href: "/collections/home-decor" },
-  { label: "Personal Care", href: "/collections/personal-care" },
-  { label: "Kitchen & Dining", href: "/collections/kitchen-dining" },
-  { label: "Pets", href: "/collections/pets" },
-  { label: "Kids", href: "/collections/kids" },
-  { label: "Trending", href: "/collections/trending" },
-  { label: "New Arrivals", href: "/collections/new-arrivals" },
-];
-
-const ALL_CATEGORIES: CategoryItem[] = [
-  ...PRIMARY_CATEGORIES,
-  { label: "Women", href: "/collections/women" },
-  { label: "Men", href: "/collections/men" },
-  { label: "Ceramics", href: "/collections/ceramics" },
-  { label: "Skincare", href: "/collections/skincare" },
-  { label: "All Collections", href: "/collections/all" },
-];
-
-const CURRENCY_OPTIONS = [
-  { code: "USD", symbol: "$", label: "USD ($)" },
-  { code: "INR", symbol: "₹", label: "INR (₹)" },
-  { code: "EUR", symbol: "€", label: "EUR (€)" },
-  { code: "GBP", symbol: "£", label: "GBP (£)" },
-];
-
-const CURRENCY_STORAGE_KEY = "adhira_currency";
-const CURRENCY_CHANGE_EVENT = "adhira-currency-change";
-
-function subscribeToCurrency(callback: () => void) {
-  window.addEventListener("storage", callback);
-  window.addEventListener(CURRENCY_CHANGE_EVENT, callback);
-  return () => {
-    window.removeEventListener("storage", callback);
-    window.removeEventListener(CURRENCY_CHANGE_EVENT, callback);
-  };
-}
-
-function getCurrencySnapshot() {
-  try {
-    return window.localStorage.getItem(CURRENCY_STORAGE_KEY) || "USD";
-  } catch {
-    return "USD";
-  }
-}
-
-function getServerCurrencySnapshot() {
-  return "USD";
-}
-
-export default function Navbar() {
+export default function Navbar({ initialCollections = [] }: NavbarProps) {
   const router = useRouter();
   const { cart, openCart } = useCart();
 
@@ -76,12 +26,41 @@ export default function Navbar() {
   const [isAccountOpen, setIsAccountOpen] = useState(false);
   const [isAllMenuOpen, setIsAllMenuOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [isShopDropdownOpen, setIsShopDropdownOpen] = useState(false);
+  const [isMobileSearchOpen, setIsMobileSearchOpen] = useState(false);
+  const [collections, setCollections] = useState<ShopifyCollection[]>(initialCollections);
+  const [isLoadingCollections, setIsLoadingCollections] = useState(initialCollections.length === 0);
+  const shopDropdownRef = useRef<HTMLDivElement>(null);
 
-  const currencyRef = useRef<HTMLDivElement>(null);
-  const accountRef = useRef<HTMLDivElement>(null);
-  const allMenuRef = useRef<HTMLDivElement>(null);
+  // Fetch dynamic category collections from API if not pre-provided
+  useEffect(() => {
+    if (initialCollections.length > 0) {
+      setCollections(initialCollections);
+      setIsLoadingCollections(false);
+      return;
+    }
 
-  // Close popovers on outside click or Escape key
+    let isMounted = true;
+    fetch("/api/collections")
+      .then((res) => res.json())
+      .then((data) => {
+        if (isMounted && Array.isArray(data.collections)) {
+          setCollections(data.collections);
+        }
+      })
+      .catch((err) => {
+        console.error("Error fetching navbar collections:", err);
+      })
+      .finally(() => {
+        if (isMounted) setIsLoadingCollections(false);
+      });
+
+    return () => {
+      isMounted = false;
+    };
+  }, [initialCollections]);
+
+  // Close dropdown on outside click
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
       const target = event.target as Node;
@@ -144,7 +123,20 @@ export default function Navbar() {
     }
   };
 
-  const totalItems = cart?.totalQuantity ?? 0;
+  // Scroll to section on home page or navigate there if on another page
+  const handleScrollToSection = (sectionId: string) => {
+    setIsMobileMenuOpen(false);
+    if (typeof window !== "undefined") {
+      if (window.location.pathname === "/") {
+        const el = document.getElementById(sectionId);
+        if (el) {
+          el.scrollIntoView({ behavior: "smooth", block: "start" });
+          return;
+        }
+      }
+      router.push(`/#${sectionId}`);
+    }
+  };
 
   return (
     <header className="sticky top-0 z-50 w-full bg-[#FAF7F2]/95 backdrop-blur-md border-b border-[#EDE6DC]/80">
@@ -444,17 +436,63 @@ export default function Navbar() {
                   d="M3 4.5h2.5l2.3 10.2a1.4 1.4 0 001.36 1.1h8.14a1.4 1.4 0 001.36-1.08l1.6-6.92H6.3"
                 />
               </svg>
-              {totalItems > 0 && (
-                <span className="absolute -top-1 -right-1 bg-[#C85A32] text-white text-[10px] font-bold rounded-full h-4 min-w-[16px] px-1 flex items-center justify-center ring-2 ring-white">
-                  {totalItems}
-                </span>
-              )}
-            </Link>
+            </button>
+
+            {/* Shop Dropdown Popover */}
+            {isShopDropdownOpen && (
+              <div
+                onMouseLeave={() => setIsShopDropdownOpen(false)}
+                className="absolute top-full left-0 mt-2 w-72 rounded-2xl bg-white shadow-xl border border-border p-3 grid gap-1.5 z-50 animate-in fade-in slide-in-from-top-2 duration-150 max-h-96 overflow-y-auto"
+              >
+                {isLoadingCollections ? (
+                  <div className="py-6 text-center text-xs text-muted">
+                    Loading collections...
+                  </div>
+                ) : collections.length === 0 ? (
+                  <div className="py-4 px-3 text-center text-xs text-muted">
+                    No collections found.
+                  </div>
+                ) : (
+                  collections.map((cat) => (
+                    <Link
+                      key={cat.id || cat.handle}
+                      href={`/collections/${cat.handle}`}
+                      onClick={() => setIsShopDropdownOpen(false)}
+                      className="group/item flex flex-col p-2.5 rounded-xl hover:bg-secondary transition-colors"
+                    >
+                      <span className="text-sm font-semibold text-primary capitalize group-hover/item:text-black">
+                        {cat.title}
+                      </span>
+                      <span className="text-xs text-muted line-clamp-1">
+                        {cat.description || "Explore collection"}
+                      </span>
+                    </Link>
+                  ))
+                )}
+              </div>
+            )}
           </div>
         </nav>
 
-        {/* Mobile Search Bar (shown below pill on < md) */}
-        <div className="mt-2.5 md:hidden max-w-[1160px] mx-auto">
+          <button
+            type="button"
+            onClick={() => handleScrollToSection("recommended-products")}
+            className="text-primary hover:text-muted font-normal transition-colors py-2 cursor-pointer"
+          >
+            Recommended Products
+          </button>
+
+          <button
+            type="button"
+            onClick={() => handleScrollToSection("new-arrivals")}
+            className="text-primary hover:text-muted font-normal transition-colors py-2 cursor-pointer"
+          >
+            New Arrivals
+          </button>
+        </div>
+
+        {/* Center: Search Bar (Pill Shape with Light Gray Background) */}
+        <div className="hidden md:flex flex-1 items-center">
           <form
             onSubmit={handleSearchSubmit}
             className="w-full h-11 bg-[#E7DFD5] rounded-full flex items-center pl-4 pr-1.5 gap-2 focus-within:ring-2 focus-within:ring-[#845731]/25"
@@ -617,35 +655,68 @@ export default function Navbar() {
                 <span className="text-[#2E251F]">Adhira</span>
                 <span className="text-[#C85A32] italic">Mart</span>
               </span>
+
+              {/* Mobile Shop Accordion */}
+              <div className="py-2 border-b border-border">
+                <button
+                  type="button"
+                  onClick={() => setIsShopDropdownOpen(!isShopDropdownOpen)}
+                  className="w-full flex items-center justify-between text-lg font-medium text-primary py-2"
+                >
+                  <span>Shop</span>
+                  <svg
+                    className={`w-5 h-5 transition-transform duration-200 ${isShopDropdownOpen ? "rotate-180" : ""
+                      }`}
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                    strokeWidth="2"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      d="M19 9l-7 7-7-7"
+                    />
+                  </svg>
+                </button>
+
+                {isShopDropdownOpen && (
+                  <div className="pl-3 py-2 flex flex-col gap-2 border-l-2 border-secondary ml-1 max-h-60 overflow-y-auto">
+                    {isLoadingCollections ? (
+                      <span className="text-xs text-muted py-1">Loading...</span>
+                    ) : collections.length === 0 ? (
+                      <span className="text-xs text-muted py-1">No collections</span>
+                    ) : (
+                      collections.map((cat) => (
+                        <Link
+                          key={cat.id || cat.handle}
+                          href={`/collections/${cat.handle}`}
+                          onClick={() => setIsMobileMenuOpen(false)}
+                          className="text-sm font-medium text-muted hover:text-primary py-1.5 capitalize transition-colors"
+                        >
+                          {cat.title}
+                        </Link>
+                      ))
+                    )}
+                  </div>
+                )}
+              </div>
+
               <button
                 type="button"
-                onClick={() => setIsMobileMenuOpen(false)}
-                aria-label="Close navigation menu"
-                className="w-10 h-10 rounded-full bg-white border border-[#EAE2D7] text-[#2E251F] flex items-center justify-center"
+                onClick={() => handleScrollToSection("recommended-products")}
+                className="text-left text-lg font-medium text-primary py-3 border-b border-border hover:text-muted transition-colors cursor-pointer"
               >
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="2">
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
-                </svg>
+                Recommended Products
               </button>
-            </div>
 
-            <div>
-              <span className="text-[11px] font-semibold uppercase tracking-wider text-[#8E8377]">
-                Shop By Category
-              </span>
-              <div className="mt-2 flex flex-col divide-y divide-[#EAE2D7]">
-                {ALL_CATEGORIES.map((item) => (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    onClick={() => setIsMobileMenuOpen(false)}
-                    className="py-3.5 text-[15px] font-medium text-[#2E251F] hover:text-[#845731] flex items-center justify-between transition-colors"
-                  >
-                    <span>{item.label}</span>
-                    <span className="text-[#94887C] text-xs">&rsaquo;</span>
-                  </Link>
-                ))}
-              </div>
+              <button
+                type="button"
+                onClick={() => handleScrollToSection("new-arrivals")}
+                className="text-left text-lg font-medium text-primary py-3 border-b border-border hover:text-muted transition-colors cursor-pointer"
+              >
+                New Arrivals
+              </button>
             </div>
 
             <div className="mt-auto pt-4 border-t border-[#E6DDD2] flex flex-col gap-2.5">
