@@ -15,7 +15,7 @@ export default function ProductError({
   }, [error]);
 
   return (
-    <main className="min-h-[70vh] flex items-center justify-center bg-white px-4 py-16">
+    <main className="min-h-[70vh] flex items-center justify-center bg-[#FAF7F2] px-4 py-16">
       <div className="max-w-md w-full text-center space-y-6">
         <div className="w-20 h-20 mx-auto rounded-3xl bg-red-50 flex items-center justify-center text-red-600">
           <svg className="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="1.5">
@@ -36,13 +36,13 @@ export default function ProductError({
           <button
             type="button"
             onClick={() => reset()}
-            className="bg-primary hover:bg-neutral-800 text-white font-bold px-8 py-3.5 rounded-full text-sm transition-all shadow-sm"
+            className="bg-[#845731] hover:bg-[#6E4726] text-white font-semibold px-8 py-3.5 rounded-full text-sm transition-all shadow-sm"
           >
             Try Again
           </button>
           <Link
             href="/"
-            className="bg-[#F0EEED] hover:bg-neutral-200 text-primary font-bold px-8 py-3.5 rounded-full text-sm transition-all"
+            className="bg-[#EDE5DB] hover:bg-[#E3D8CB] text-primary font-semibold px-8 py-3.5 rounded-full text-sm transition-all"
           >
             Return Home
           </Link>

@@ -54,8 +54,8 @@ export default function ProductGalleryDesktop({
                 onMouseEnter={() => setUserHeroIndex(idx)}
                 className={`relative w-full aspect-square rounded-2xl overflow-hidden bg-white transition-all cursor-pointer group flex items-center justify-center ${
                   isSelected
-                    ? "border-2 border-[#008ECC] shadow-sm ring-1 ring-[#008ECC]/20"
-                    : "border border-gray-200 hover:border-gray-400 opacity-80 hover:opacity-100"
+                    ? "border-2 border-[#845731] shadow-sm ring-1 ring-[#845731]/20"
+                    : "border border-[#EAE1D6] hover:border-[#C5B6A6] opacity-80 hover:opacity-100"
                 }`}
                 aria-label={`Select product image ${idx + 1}`}
               >
@@ -76,7 +76,7 @@ export default function ProductGalleryDesktop({
 
       {/* Right Column: Large Featured Main Image Card */}
       <div className="flex-1 min-w-0">
-        <div className="relative w-full aspect-square max-h-[560px] rounded-3xl border border-gray-200 bg-white overflow-hidden group shadow-xs">
+        <div className="relative w-full aspect-square max-h-[560px] rounded-3xl border border-[#EAE1D6] bg-white overflow-hidden group shadow-xs">
           {/* Wishlist Heart Icon Button (matches reference image 1 & 2) */}
           <button
             type="button"

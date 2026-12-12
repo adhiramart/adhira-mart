@@ -1,6 +1,6 @@
 export default function ProductLoading() {
   return (
-    <main className="min-h-screen bg-white py-6 sm:py-10 animate-pulse">
+    <main className="min-h-screen bg-[#FAF7F2] py-6 sm:py-10 animate-pulse">
       <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-14">
         {/* Breadcrumb Skeleton */}
         <div className="h-4 w-48 bg-gray-200 rounded mb-8" />

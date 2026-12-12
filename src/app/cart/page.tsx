@@ -15,7 +15,7 @@ export default function CartPage() {
   const freeShippingThreshold = 999;
 
   return (
-    <main className="min-h-screen bg-white py-8 sm:py-12">
+    <main className="min-h-screen bg-[#FAF7F2] py-8 sm:py-12">
       <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-14">
         {/* Breadcrumb */}
         <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs sm:text-sm text-neutral-500 font-medium mb-6">
@@ -26,13 +26,13 @@ export default function CartPage() {
           <span className="text-primary font-bold">Shopping Cart</span>
         </nav>
 
-        <h1 className="text-3xl sm:text-4xl font-black uppercase tracking-tight text-primary mb-8">
+        <h1 className="font-editorial text-3xl sm:text-4xl font-bold tracking-tight text-primary mb-8">
           Your Shopping Cart {cart && cart.totalQuantity > 0 && `(${cart.totalQuantity})`}
         </h1>
 
         {lines.length === 0 ? (
-          <div className="p-12 sm:p-16 rounded-3xl bg-[#FAF9F7] border border-black/5 text-center max-w-lg mx-auto space-y-4">
-            <div className="w-20 h-20 rounded-full bg-secondary mx-auto flex items-center justify-center text-muted">
+          <div className="p-12 sm:p-16 rounded-3xl bg-white border border-[#EAE1D6] text-center max-w-lg mx-auto space-y-4 shadow-xs">
+            <div className="w-20 h-20 rounded-full bg-[#EDE5DB] mx-auto flex items-center justify-center text-[#845731]">
               <svg className="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="1.5">
                 <circle cx="9" cy="20" r="1.5" />
                 <circle cx="18" cy="20" r="1.5" />
@@ -46,7 +46,7 @@ export default function CartPage() {
             <div className="pt-2">
               <Link
                 href="/"
-                className="inline-block bg-primary hover:bg-neutral-800 text-white font-bold px-8 py-3.5 rounded-full text-sm transition-all shadow-sm"
+                className="inline-block bg-[#845731] hover:bg-[#6E4726] text-white font-semibold px-8 py-3.5 rounded-full text-sm transition-all shadow-sm"
               >
                 Start Shopping
               </Link>
@@ -68,7 +68,7 @@ export default function CartPage() {
                   >
                     <div className="flex items-center gap-4 min-w-0">
                       {/* Image */}
-                      <div className="relative w-24 h-24 rounded-2xl overflow-hidden bg-[#F0EEED] shrink-0">
+                      <div className="relative w-24 h-24 rounded-2xl overflow-hidden bg-[#FAF6F0] border border-[#EAE1D6] shrink-0">
                         {merchandise.image?.url ? (
                           <Image
                             src={merchandise.image.url}
@@ -104,7 +104,7 @@ export default function CartPage() {
 
                     {/* Quantity controls & Line Total */}
                     <div className="flex items-center justify-between sm:justify-end gap-6 w-full sm:w-auto pt-3 sm:pt-0 border-t sm:border-t-0 border-border">
-                      <div className="flex items-center bg-[#F0EEED] rounded-full px-3 py-1.5 gap-3">
+                      <div className="flex items-center bg-[#EDE5DB] rounded-full px-3 py-1.5 gap-3">
                         <button
                           type="button"
                           onClick={() => updateQuantity(line.id, line.quantity - 1)}
@@ -151,8 +151,8 @@ export default function CartPage() {
             </div>
 
             {/* Order Summary Sidebar */}
-            <div className="lg:col-span-4 p-6 sm:p-8 rounded-3xl bg-[#FAF9F7] border border-black/5 space-y-6">
-              <h2 className="text-xl font-black uppercase text-primary">Order Summary</h2>
+            <div className="lg:col-span-4 p-6 sm:p-8 rounded-3xl bg-white border border-[#EAE1D6] space-y-6 shadow-xs">
+              <h2 className="font-editorial text-xl font-bold text-primary">Order Summary</h2>
 
               <div className="space-y-3 text-sm">
                 <div className="flex justify-between text-muted">
@@ -184,7 +184,7 @@ export default function CartPage() {
               {cart?.checkoutUrl ? (
                 <a
                   href={cart.checkoutUrl}
-                  className="w-full bg-primary hover:bg-neutral-800 text-white font-bold py-4 rounded-full flex items-center justify-center gap-2 transition-all shadow-md active:scale-[0.99] block text-center"
+                  className="w-full bg-[#845731] hover:bg-[#6E4726] text-white font-semibold py-4 rounded-full flex items-center justify-center gap-2 transition-all shadow-md active:scale-[0.99] block text-center"
                 >
                   <span>Go to Shopify Checkout</span>
                   <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="2.5">

@@ -64,7 +64,7 @@ export default function ProductMobileCarousel({
 
   if (images.length === 0) {
     return (
-      <div className="w-full aspect-square bg-[#F0EEED] rounded-3xl flex items-center justify-center text-muted">
+      <div className="w-full aspect-square bg-white border border-[#EAE1D6] rounded-3xl flex items-center justify-center text-muted">
         No image available
       </div>
     );
@@ -83,7 +83,7 @@ export default function ProductMobileCarousel({
               <button
                 type="button"
                 onClick={() => onImageClick(index)}
-                className="w-full relative aspect-[4/5] bg-[#F0EEED] rounded-3xl overflow-hidden block text-left focus:outline-none focus:ring-2 focus:ring-primary/40 group"
+                className="w-full relative aspect-square bg-white border border-[#EAE1D6] rounded-3xl overflow-hidden block text-left focus:outline-none focus:ring-2 focus:ring-[#845731]/40 group"
                 aria-label={`View ${productTitle} image ${index + 1} of ${images.length} full screen`}
               >
                 <Image
@@ -146,8 +146,8 @@ export default function ProductMobileCarousel({
                 aria-label={`Go to slide ${idx + 1}`}
                 className={`h-2 rounded-full transition-all duration-300 ${
                   idx === selectedIndex
-                    ? "w-6 bg-primary"
-                    : "w-2 bg-gray-300 hover:bg-gray-400"
+                    ? "w-6 bg-[#845731]"
+                    : "w-2 bg-[#D8CCC0] hover:bg-[#B8A899]"
                 }`}
               />
             ))}
