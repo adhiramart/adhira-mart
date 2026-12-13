@@ -75,7 +75,7 @@ export default function ProductClientView({ product }: ProductClientViewProps) {
       </nav>
 
       {/* Two-Column Layout */}
-      <div className="w-full flex flex-col lg:flex-row items-start gap-8 lg:gap-10 xl:gap-14">
+      <div className="w-full flex flex-col lg:flex-row items-start gap-6 sm:gap-8 lg:gap-10 xl:gap-14 pb-24 lg:pb-0">
         {/* Left Column: Dedicated Product Gallery Container */}
         <div className="w-full lg:w-[48%] xl:w-[46%] shrink-0 lg:sticky lg:top-28">
           {/* Mobile Embla Touch Carousel (hidden on lg+) */}

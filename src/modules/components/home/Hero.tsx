@@ -33,18 +33,18 @@ const stats = [
 export default function Hero() {
   return (
     <section className="relative w-full bg-ivory text-primary overflow-hidden">
-      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-14 pt-8 sm:pt-12 lg:pt-16 pb-12 sm:pb-16 lg:pb-20">
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-14 pt-5 sm:pt-12 lg:pt-16 pb-10 sm:pb-16 lg:pb-20">
         {/* Main Hero Split */}
-        <div className="grid grid-cols-1 lg:grid-cols-[1.05fr_0.95fr] xl:grid-cols-[1.1fr_0.9fr] items-center gap-10 lg:gap-8 xl:gap-14">
+        <div className="grid grid-cols-1 lg:grid-cols-[1.05fr_0.95fr] xl:grid-cols-[1.1fr_0.9fr] items-center gap-8 lg:gap-8 xl:gap-14">
           {/* Left Column: Editorial Headline & Actions */}
           <div className="relative z-10 max-w-2xl">
             {/* Eyebrow */}
-            <p className="mb-4 sm:mb-6 text-xs sm:text-sm font-semibold uppercase tracking-[0.28em] text-neutral-500">
+            <p className="mb-3 sm:mb-6 text-[11px] sm:text-sm font-semibold uppercase tracking-[0.24em] text-[#845731]">
               YOUR STYLE · THEIR JOY · A BETTER HOME
             </p>
 
             {/* Massive Editorial Headline */}
-            <h1 className="text-5xl sm:text-6xl md:text-7xl lg:text-[76px] xl:text-[86px] font-black uppercase leading-[0.92] tracking-[-0.055em] text-primary select-none">
+            <h1 className="font-editorial text-[40px] sm:text-6xl md:text-7xl lg:text-[72px] xl:text-[82px] font-bold leading-[1.02] tracking-[-0.03em] text-primary select-none">
               EVERYDAY
               <br />
               BEAUTY FOR
@@ -53,17 +53,17 @@ export default function Hero() {
             </h1>
 
             {/* Subtitle Description */}
-            <p className="mt-6 sm:mt-8 max-w-lg text-base sm:text-lg leading-relaxed text-[#7A746E]">
+            <p className="mt-4 sm:mt-8 max-w-lg text-sm sm:text-lg leading-relaxed text-[#75695E]">
               Discover thoughtfully curated products for women, kids and home
               d&eacute;cor &mdash; bringing style, comfort and joy to every part
               of your life.
             </p>
 
             {/* Shop Now CTA */}
-            <div className="mt-8 sm:mt-10">
+            <div className="mt-6 sm:mt-10">
               <Link
-                href="/collections"
-                className="inline-flex items-center justify-center gap-3.5 rounded-full bg-primary px-8 sm:px-10 py-4 text-base font-semibold text-white transition-all duration-300 hover:bg-neutral-800 shadow-md hover:shadow-lg active:scale-98 group"
+                href="/collections/all"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-3.5 rounded-full bg-[#845731] hover:bg-[#6E4726] active:scale-[0.98] px-8 sm:px-10 py-3.5 sm:py-4 text-sm sm:text-base font-semibold text-white transition-all duration-300 shadow-md hover:shadow-lg group"
               >
                 <span>Shop Now</span>
                 <span className="transition-transform duration-300 group-hover:translate-x-1">
@@ -73,7 +73,7 @@ export default function Hero() {
             </div>
 
             {/* Highlights Stats */}
-            <div className="mt-10 sm:mt-12 grid max-w-xl grid-cols-3 pt-4 sm:pt-6">
+            <div className="mt-7 sm:mt-12 grid max-w-xl grid-cols-3 pt-2 sm:pt-6">
               {stats.map((stat, index) => (
                 <div
                   key={stat.label}
@@ -82,10 +82,10 @@ export default function Hero() {
                       : ""
                     }`}
                 >
-                  <p className="text-2xl sm:text-3xl lg:text-[32px] font-black tracking-tight text-primary">
+                  <p className="font-editorial text-xl sm:text-3xl lg:text-[32px] font-bold tracking-tight text-primary">
                     {stat.value}
                   </p>
-                  <p className="mt-1 text-xs sm:text-sm leading-5 text-neutral-500">
+                  <p className="mt-0.5 sm:mt-1 text-[11px] sm:text-sm leading-4 sm:leading-5 text-[#75695E]">
                     {stat.label}
                   </p>
                 </div>
@@ -112,11 +112,11 @@ export default function Hero() {
             </span>
 
             {/* Main Lifestyle Image Container */}
-            <div className="relative w-full max-w-lg lg:max-w-xl xl:max-w-2xl rounded-[2.5rem] overflow-hidden shadow-2xl bg-[#E8E2DC] group">
+            <div className="relative w-full max-w-lg lg:max-w-xl xl:max-w-2xl rounded-3xl sm:rounded-[2.5rem] overflow-hidden shadow-xl sm:shadow-2xl bg-[#E8E2DC] group">
               <img
                 src="/assets/home/hero-lifestyle.jpg"
                 alt="Mother and daughter enjoying lifestyle moments at home"
-                className="w-full h-[400px] sm:h-[500px] lg:h-[560px] object-cover transition-transform duration-700 group-hover:scale-[1.02]"
+                className="w-full h-[270px] sm:h-[460px] lg:h-[560px] object-cover transition-transform duration-700 group-hover:scale-[1.02]"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-transparent pointer-events-none" />
             </div>
@@ -124,30 +124,30 @@ export default function Hero() {
         </div>
 
         {/* Floating Category Cards Row */}
-        <div className="mt-12 sm:mt-16 lg:mt-20">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
+        <div className="mt-8 sm:mt-16 lg:mt-20">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6">
             {categories.map((category) => (
               <Link
                 key={category.name}
                 href={category.href}
-                className="group flex items-center gap-4 sm:gap-5 p-3.5 sm:p-4 rounded-3xl bg-white/75 hover:bg-white backdrop-blur-md border border-black/5 shadow-xs hover:shadow-xl transition-all duration-300 hover:-translate-y-1"
+                className="group flex items-center gap-3.5 sm:gap-5 p-3 sm:p-4 rounded-2xl sm:rounded-3xl bg-white/85 hover:bg-white backdrop-blur-md border border-[#EAE1D6] shadow-xs hover:shadow-xl transition-all duration-300 hover:-translate-y-1"
               >
                 <img
                   src={category.image}
                   alt={category.name}
-                  className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl object-cover shrink-0 transition-transform duration-500 group-hover:scale-105"
+                  className="w-16 h-16 sm:w-24 sm:h-24 rounded-xl sm:rounded-2xl object-cover shrink-0 transition-transform duration-500 group-hover:scale-105"
                 />
 
                 <div className="min-w-0 flex-1 py-1">
-                  <h3 className="text-lg sm:text-xl font-bold text-primary group-hover:text-black">
+                  <h3 className="font-editorial text-base sm:text-xl font-bold text-primary group-hover:text-[#845731] transition-colors">
                     {category.name}
                   </h3>
-                  <p className="mt-1 text-xs sm:text-sm text-neutral-500 line-clamp-1">
+                  <p className="mt-0.5 sm:mt-1 text-xs sm:text-sm text-[#75695E] line-clamp-1">
                     {category.description}
                   </p>
                 </div>
 
-                <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-warm-grey group-hover:bg-primary text-primary group-hover:text-white flex items-center justify-center transition-colors duration-300 shrink-0">
+                <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-[#EDE5DB] group-hover:bg-[#845731] text-[#845731] group-hover:text-white flex items-center justify-center transition-colors duration-300 shrink-0">
                   <svg
                     className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-0.5"
                     fill="none"

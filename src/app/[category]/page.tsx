@@ -11,10 +11,10 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
 
   // call api for this category
   return (
-    <main className="min-h-screen p-8 bg-white text-gray-900">
-      <div className="max-w-7xl mx-auto">
-        <h1 className="text-3xl font-black uppercase text-black mb-2">
-          {category}
+    <main className="min-h-screen py-10 px-4 sm:px-8 bg-[#FAF7F2] text-[#2E251F]">
+      <div className="max-w-[1280px] mx-auto">
+        <h1 className="font-editorial text-3xl sm:text-4xl font-bold capitalize text-[#2E251F] mb-2">
+          {category.replace(/-/g, " ")}
         </h1>
       </div>
     </main>

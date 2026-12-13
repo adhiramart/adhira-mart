@@ -1,41 +1,49 @@
 @import "tailwindcss";
 
 :root {
-  --primary: #000000;
-  --primary-hover: #262626;
+  --primary: #2e251f;
+  --primary-hover: #473930;
   --primary-foreground: #ffffff;
-  --secondary: #f0f0f0;
-  --secondary-hover: #e5e5e5;
-  --secondary-foreground: #000000;
-  --muted: #666666;
-  --muted-light: #8c8c8c;
-  --surface: #f2f0f1;
-  --border: #e5e7eb;
-  --background: #ffffff;
-  --foreground: #000000;
-  --accent: #ff3333;
-  --ivory: #f5f3f1;
-  --warm-grey: #eeebe8;
-  --taupe: #8a8178;
+  --brand: #845731;
+  --brand-hover: #6e4726;
+  --brand-foreground: #ffffff;
+  --terracotta: #c85a32;
+  --secondary: #ede5db;
+  --secondary-hover: #e3d8cb;
+  --secondary-foreground: #2e251f;
+  --muted: #75695e;
+  --muted-light: #94887c;
+  --surface: #f4efe7;
+  --border: #eae1d6;
+  --background: #faf7f2;
+  --foreground: #2e251f;
+  --accent: #c85a32;
+  --ivory: #faf7f2;
+  --warm-grey: #ede5db;
+  --taupe: #8e8377;
 }
 
 @theme {
-  --color-primary: #000000;
-  --color-primary-hover: #262626;
+  --color-primary: #2e251f;
+  --color-primary-hover: #473930;
   --color-primary-foreground: #ffffff;
-  --color-secondary: #f0f0f0;
-  --color-secondary-hover: #e5e5e5;
-  --color-secondary-foreground: #000000;
-  --color-muted: #666666;
-  --color-muted-light: #8c8c8c;
-  --color-surface: #f2f0f1;
-  --color-border: #e5e7eb;
-  --color-background: #ffffff;
-  --color-foreground: #000000;
-  --color-accent: #ff3333;
-  --color-ivory: #f5f3f1;
-  --color-warm-grey: #eeebe8;
-  --color-taupe: #8a8178;
+  --color-brand: #845731;
+  --color-brand-hover: #6e4726;
+  --color-brand-foreground: #ffffff;
+  --color-terracotta: #c85a32;
+  --color-secondary: #ede5db;
+  --color-secondary-hover: #e3d8cb;
+  --color-secondary-foreground: #2e251f;
+  --color-muted: #75695e;
+  --color-muted-light: #94887c;
+  --color-surface: #f4efe7;
+  --color-border: #eae1d6;
+  --color-background: #faf7f2;
+  --color-foreground: #2e251f;
+  --color-accent: #c85a32;
+  --color-ivory: #faf7f2;
+  --color-warm-grey: #ede5db;
+  --color-taupe: #8e8377;
 }
 
 /* Explicit utility classes for global color consistency */
@@ -45,6 +53,26 @@
 
 .bg-primary {
   background-color: var(--primary);
+}
+
+.text-brand {
+  color: var(--brand);
+}
+
+.bg-brand {
+  background-color: var(--brand);
+}
+
+.hover\:bg-brand-hover:hover {
+  background-color: var(--brand-hover);
+}
+
+.text-terracotta {
+  color: var(--terracotta);
+}
+
+.bg-terracotta {
+  background-color: var(--terracotta);
 }
 
 .text-secondary {
@@ -81,4 +109,24 @@
 
 .text-taupe {
   color: var(--taupe);
+}
+
+.font-editorial {
+  font-family: Georgia, "Times New Roman", Times, serif;
+}
+
+/* Hide scrollbars cleanly for horizontal mobile category/carousel strips */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+html,
+body {
+  overflow-x: clip;
+  -webkit-tap-highlight-color: rgba(132, 87, 49, 0.12);
 }

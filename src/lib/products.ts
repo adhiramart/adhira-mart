@@ -5,6 +5,8 @@ export interface ShopifyProduct {
   title: string;
   handle: string;
   description: string;
+  productType?: string;
+  tags?: string[];
   featuredImage?: {
     url: string;
     altText: string;
@@ -14,6 +16,22 @@ export interface ShopifyProduct {
       amount: string;
       currencyCode: string;
     };
+  };
+  compareAtPriceRange?: {
+    minVariantPrice: {
+      amount: string;
+      currencyCode: string;
+    };
+  };
+  variants?: {
+    nodes: Array<{
+      id: string;
+      availableForSale: boolean;
+      compareAtPrice?: {
+        amount: string;
+        currencyCode: string;
+      } | null;
+    }>;
   };
 }
 
@@ -35,12 +53,14 @@ interface CollectionResponse {
 export async function getProducts(): Promise<ShopifyProduct[]> {
   const query = `
     query GetProducts {
-      products(first: 10) {
+      products(first: 12) {
         nodes {
           id
           title
           handle
           description
+          productType
+          tags
           featuredImage {
             url
             altText
@@ -49,6 +69,22 @@ export async function getProducts(): Promise<ShopifyProduct[]> {
             minVariantPrice {
               amount
               currencyCode
+            }
+          }
+          compareAtPriceRange {
+            minVariantPrice {
+              amount
+              currencyCode
+            }
+          }
+          variants(first: 1) {
+            nodes {
+              id
+              availableForSale
+              compareAtPrice {
+                amount
+                currencyCode
+              }
             }
           }
         }
@@ -72,7 +108,15 @@ async function fetchRawCollectionProducts(handle: string): Promise<ShopifyProduc
               title
               handle
               description
+              productType
+              tags
               priceRange {
+                minVariantPrice {
+                  amount
+                  currencyCode
+                }
+              }
+              compareAtPriceRange {
                 minVariantPrice {
                   amount
                   currencyCode
@@ -81,6 +125,16 @@ async function fetchRawCollectionProducts(handle: string): Promise<ShopifyProduc
               featuredImage {
                 url
                 altText
+              }
+              variants(first: 1) {
+                nodes {
+                  id
+                  availableForSale
+                  compareAtPrice {
+                    amount
+                    currencyCode
+                  }
+                }
               }
             }
           }

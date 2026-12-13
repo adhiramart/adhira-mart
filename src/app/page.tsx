@@ -9,7 +9,7 @@ export default async function HomePage() {
   ]);
 
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen bg-[#FAF7F2] text-[#2E251F]">
       {/* Hero Section */}
       <Hero />
 

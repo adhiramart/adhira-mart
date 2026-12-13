@@ -83,14 +83,14 @@ export default function CartDrawer() {
       {/* Slide-over panel */}
       <div
         ref={drawerRef}
-        className="relative w-full max-w-md bg-white h-full shadow-2xl flex flex-col z-10 animate-in slide-in-from-right duration-300"
+        className="relative w-full max-w-md bg-[#FAF7F2] h-full shadow-2xl flex flex-col z-10 animate-in slide-in-from-right duration-300"
       >
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-5 border-b border-border">
+        <div className="flex items-center justify-between px-6 py-5 border-b border-border bg-white">
           <div className="flex items-center gap-2">
-            <h2 className="text-xl font-bold tracking-tight text-primary">Your Cart</h2>
+            <h2 className="font-editorial text-xl font-bold tracking-tight text-primary">Your Cart</h2>
             {cart && cart.totalQuantity > 0 && (
-              <span className="bg-secondary text-primary text-xs font-semibold px-2 py-0.5 rounded-full">
+              <span className="bg-[#EDE5DB] text-[#845731] text-xs font-semibold px-2 py-0.5 rounded-full">
                 {cart.totalQuantity}
               </span>
             )}
@@ -108,7 +108,7 @@ export default function CartDrawer() {
         </div>
 
         {/* Free shipping bar */}
-        <div className="bg-[#FAF9F7] px-6 py-3 border-b border-border/60">
+        <div className="bg-[#F4EFE7] px-6 py-3 border-b border-border/60">
           <div className="flex justify-between items-center text-xs font-medium text-muted mb-1.5">
             <span>
               {subtotalNum >= freeShippingThreshold
@@ -117,9 +117,9 @@ export default function CartDrawer() {
             </span>
             <span>{progressPercent}%</span>
           </div>
-          <div className="w-full h-1.5 bg-gray-200 rounded-full overflow-hidden">
+          <div className="w-full h-1.5 bg-[#E3D8CB] rounded-full overflow-hidden">
             <div
-              className="h-full bg-primary transition-all duration-300 rounded-full"
+              className="h-full bg-[#845731] transition-all duration-300 rounded-full"
               style={{ width: `${progressPercent}%` }}
             />
           </div>
@@ -141,7 +141,7 @@ export default function CartDrawer() {
               <button
                 type="button"
                 onClick={closeCart}
-                className="bg-primary text-white text-sm font-semibold px-6 py-3 rounded-full hover:bg-neutral-800 transition-colors"
+                className="bg-[#845731] text-white text-sm font-semibold px-6 py-3 rounded-full hover:bg-[#6E4726] transition-colors"
               >
                 Continue Shopping
               </button>
@@ -158,7 +158,7 @@ export default function CartDrawer() {
                   className="flex gap-4 p-3.5 rounded-2xl border border-border/80 bg-white hover:border-border transition-colors"
                 >
                   {/* Thumbnail */}
-                  <div className="relative w-20 h-20 rounded-xl overflow-hidden bg-[#F0EEED] shrink-0 flex items-center justify-center">
+                  <div className="relative w-20 h-20 rounded-xl overflow-hidden bg-[#FAF6F0] border border-[#EAE1D6] shrink-0 flex items-center justify-center">
                     {merchandise.image?.url ? (
                       <Image
                         src={merchandise.image.url}
@@ -208,24 +208,24 @@ export default function CartDrawer() {
 
                     {/* Quantity controls */}
                     <div className="flex items-center justify-between mt-2 pt-2 border-t border-border/50">
-                      <div className="flex items-center bg-secondary rounded-full px-2 py-0.5 gap-2">
+                      <div className="flex items-center bg-secondary rounded-full px-1.5 py-0.5 gap-1.5">
                         <button
                           type="button"
                           onClick={() => updateQuantity(line.id, line.quantity - 1)}
                           disabled={isLoading}
-                          className="w-5 h-5 flex items-center justify-center text-primary hover:text-muted disabled:opacity-50 text-sm font-bold"
+                          className="w-8 h-8 flex items-center justify-center text-primary hover:text-muted disabled:opacity-50 text-base font-bold"
                           aria-label="Decrease quantity"
                         >
                           −
                         </button>
-                        <span className="text-xs font-bold text-primary min-w-[16px] text-center">
+                        <span className="text-xs font-bold text-primary min-w-[18px] text-center">
                           {line.quantity}
                         </span>
                         <button
                           type="button"
                           onClick={() => updateQuantity(line.id, line.quantity + 1)}
                           disabled={isLoading}
-                          className="w-5 h-5 flex items-center justify-center text-primary hover:text-muted disabled:opacity-50 text-sm font-bold"
+                          className="w-8 h-8 flex items-center justify-center text-primary hover:text-muted disabled:opacity-50 text-base font-bold"
                           aria-label="Increase quantity"
                         >
                           +
@@ -246,7 +246,7 @@ export default function CartDrawer() {
 
         {/* Footer */}
         {lines.length > 0 && (
-          <div className="p-6 border-t border-border bg-white space-y-4">
+          <div className="p-5 sm:p-6 pb-[calc(1.25rem+env(safe-area-inset-bottom))] border-t border-border bg-white space-y-4">
             <div className="space-y-1.5">
               <div className="flex justify-between text-sm text-muted">
                 <span>Subtotal</span>

@@ -160,7 +160,7 @@ export default function ProductInfoSection({
     <div className="flex flex-col gap-6 w-full">
       {/* Title & Share Icon Header */}
       <div className="flex items-start justify-between gap-4">
-        <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-black uppercase tracking-tight text-primary leading-[1.1]">
+        <h1 className="font-editorial text-2xl sm:text-3xl md:text-4xl font-bold tracking-tight text-primary leading-[1.15]">
           {product.title}
         </h1>
         <button
@@ -182,7 +182,7 @@ export default function ProductInfoSection({
 
       {/* Ratings & Stock Badge */}
       <div className="flex items-center gap-3 flex-wrap">
-        <div className="flex items-center gap-1.5 bg-[#FAF9F7] px-3 py-1 rounded-full border border-black/5">
+        <div className="flex items-center gap-1.5 bg-white px-3 py-1 rounded-full border border-[#EAE1D6]">
           <div className="flex text-amber-400 text-sm">
             {"★".repeat(4)}
             <span className="text-amber-300">★</span>
@@ -227,7 +227,7 @@ export default function ProductInfoSection({
         )}
 
         {discountPercent !== null && discountPercent > 0 && (
-          <span className="bg-rose-100 text-rose-600 text-xs sm:text-sm font-bold px-3 py-1 rounded-full">
+          <span className="bg-[#C8643B] text-white text-xs sm:text-sm font-bold px-3 py-1 rounded-full">
             -{discountPercent}%
           </span>
         )}
@@ -316,8 +316,8 @@ export default function ProductInfoSection({
                           onClick={() => handleOptionChange(option.name, val)}
                           className={`px-6 py-2.5 rounded-full text-xs sm:text-sm font-bold transition-all ${
                             isSelected
-                              ? "bg-primary text-white shadow-sm scale-[1.02]"
-                              : "bg-[#F0EEED] text-neutral-600 hover:bg-neutral-200"
+                              ? "bg-[#845731] text-white shadow-sm scale-[1.02]"
+                              : "bg-[#EDE5DB] text-[#5C5046] hover:bg-[#E3D8CB]"
                           }`}
                         >
                           {val}
@@ -337,7 +337,7 @@ export default function ProductInfoSection({
       <div className="space-y-3">
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-2">
           {/* Quantity Pill Selector */}
-          <div className="flex items-center justify-between bg-[#F0EEED] rounded-full px-5 py-3.5 sm:w-40 shrink-0">
+          <div className="flex items-center justify-between bg-[#EDE5DB] rounded-full px-5 py-3.5 sm:w-40 shrink-0">
             <button
               type="button"
               onClick={() => setQuantity((q) => Math.max(1, q - 1))}
@@ -366,10 +366,10 @@ export default function ProductInfoSection({
             type="button"
             onClick={handleAddToCart}
             disabled={!isAvailable || isLoading}
-            className={`flex-1 bg-primary text-white py-4 px-8 rounded-full font-bold text-sm sm:text-base transition-all shadow-md active:scale-[0.99] flex items-center justify-center gap-2 ${
+            className={`flex-1 bg-[#845731] text-white py-4 px-8 rounded-full font-semibold text-sm sm:text-base transition-all shadow-md active:scale-[0.99] flex items-center justify-center gap-2 ${
               !isAvailable
                 ? "opacity-50 cursor-not-allowed bg-neutral-400"
-                : "hover:bg-neutral-800"
+                : "hover:bg-[#6E4726]"
             }`}
           >
             {isLoading ? (
@@ -387,7 +387,7 @@ export default function ProductInfoSection({
             )}
           </button>
 
-          {/* Instant Buy Now Button (Reference 2 style) */}
+          {/* Instant Buy Now Button */}
           {isAvailable && (
             <button
               type="button"
@@ -421,10 +421,10 @@ export default function ProductInfoSection({
         )}
       </div>
 
-      {/* Check Delivery Availability Widget (Reference 2 style) */}
-      <div className="p-4 sm:p-5 rounded-2xl bg-[#FAF9F7] border border-black/5 space-y-3">
+      {/* Check Delivery Availability Widget */}
+      <div className="p-4 sm:p-5 rounded-2xl bg-white border border-[#EAE1D6] space-y-3">
         <h4 className="text-sm font-bold text-primary flex items-center gap-2">
-          <svg className="w-4 h-4 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="2">
+          <svg className="w-4 h-4 text-[#845731]" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="2">
             <path strokeLinecap="round" strokeLinejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
             <path strokeLinecap="round" strokeLinejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
           </svg>
@@ -438,11 +438,11 @@ export default function ProductInfoSection({
             onChange={(e) => setPincode(e.target.value)}
             placeholder="Enter Postal / Pincode"
             maxLength={6}
-            className="flex-1 bg-white border border-border rounded-xl px-4 py-2.5 text-xs sm:text-sm text-primary placeholder:text-muted outline-none focus:border-primary transition-colors"
+            className="flex-1 bg-[#FAF7F2] border border-[#EAE1D6] rounded-xl px-4 py-2.5 text-base sm:text-sm text-primary placeholder:text-muted outline-none focus:border-[#845731] transition-colors"
           />
           <button
             type="submit"
-            className="bg-primary text-white text-xs sm:text-sm font-semibold px-5 py-2.5 rounded-xl hover:bg-neutral-800 transition-colors"
+            className="bg-[#845731] text-white text-xs sm:text-sm font-semibold px-5 py-2.5 rounded-xl hover:bg-[#6E4726] transition-colors"
           >
             Check
           </button>
@@ -457,17 +457,17 @@ export default function ProductInfoSection({
 
       {/* Trust Badges */}
       <div className="grid grid-cols-3 gap-3 py-2 text-center">
-        <div className="p-3 bg-[#FAF9F7] rounded-xl flex flex-col items-center">
+        <div className="p-3 bg-white border border-[#EAE1D6] rounded-xl flex flex-col items-center">
           <span className="text-lg">✨</span>
           <span className="text-[11px] font-bold text-primary mt-1">100% Authentic</span>
           <span className="text-[10px] text-muted">Quality Guaranteed</span>
         </div>
-        <div className="p-3 bg-[#FAF9F7] rounded-xl flex flex-col items-center">
+        <div className="p-3 bg-white border border-[#EAE1D6] rounded-xl flex flex-col items-center">
           <span className="text-lg">🚀</span>
           <span className="text-[11px] font-bold text-primary mt-1">Fast Delivery</span>
           <span className="text-[10px] text-muted">Tracked & Insured</span>
         </div>
-        <div className="p-3 bg-[#FAF9F7] rounded-xl flex flex-col items-center">
+        <div className="p-3 bg-white border border-[#EAE1D6] rounded-xl flex flex-col items-center">
           <span className="text-lg">🔄</span>
           <span className="text-[11px] font-bold text-primary mt-1">Easy Returns</span>
           <span className="text-[10px] text-muted">7-Day Hassle Free</span>
@@ -528,7 +528,7 @@ export default function ProductInfoSection({
               )}
 
               {/* Specs Table */}
-              <div className="grid grid-cols-2 gap-2 mt-4 p-4 bg-[#FAF9F7] rounded-2xl border border-black/5">
+              <div className="grid grid-cols-2 gap-2 mt-4 p-4 bg-white rounded-2xl border border-[#EAE1D6]">
                 <div>
                   <span className="text-muted block text-xs">SKU / Variant</span>
                   <span className="font-semibold text-primary text-xs">{selectedVariant?.title || "Default"}</span>
@@ -557,7 +557,7 @@ export default function ProductInfoSection({
                 <h4 className="font-bold text-base text-primary">All Reviews (451)</h4>
                 <button
                   type="button"
-                  className="bg-primary text-white text-xs font-bold px-4 py-2 rounded-full hover:bg-neutral-800 transition-colors"
+                  className="bg-[#845731] text-white text-xs font-semibold px-4 py-2 rounded-full hover:bg-[#6E4726] transition-colors"
                 >
                   Write a Review
                 </button>
@@ -598,7 +598,7 @@ export default function ProductInfoSection({
 
           {activeTab === "faqs" && (
             <div className="space-y-3">
-              <details className="p-4 rounded-xl border border-border bg-[#FAF9F7] group">
+              <details className="p-4 rounded-xl border border-[#EAE1D6] bg-white group">
                 <summary className="font-bold text-xs sm:text-sm text-primary cursor-pointer list-none flex justify-between items-center">
                   <span>How do I care for and clean this product?</span>
                   <span className="text-muted group-open:rotate-180 transition-transform">▼</span>
@@ -608,7 +608,7 @@ export default function ProductInfoSection({
                 </p>
               </details>
 
-              <details className="p-4 rounded-xl border border-border bg-[#FAF9F7] group">
+              <details className="p-4 rounded-xl border border-[#EAE1D6] bg-white group">
                 <summary className="font-bold text-xs sm:text-sm text-primary cursor-pointer list-none flex justify-between items-center">
                   <span>What is your return and exchange policy?</span>
                   <span className="text-muted group-open:rotate-180 transition-transform">▼</span>
@@ -618,7 +618,7 @@ export default function ProductInfoSection({
                 </p>
               </details>
 
-              <details className="p-4 rounded-xl border border-border bg-[#FAF9F7] group">
+              <details className="p-4 rounded-xl border border-[#EAE1D6] bg-white group">
                 <summary className="font-bold text-xs sm:text-sm text-primary cursor-pointer list-none flex justify-between items-center">
                   <span>How long does delivery take?</span>
                   <span className="text-muted group-open:rotate-180 transition-transform">▼</span>
@@ -628,6 +628,44 @@ export default function ProductInfoSection({
                 </p>
               </details>
             </div>
+          )}
+        </div>
+      </div>
+      {/* Mobile Sticky Bottom Purchase Bar */}
+      <div className="fixed bottom-0 inset-x-0 z-40 lg:hidden bg-[#FAF7F2]/95 backdrop-blur-md border-t border-[#EAE1D6] px-4 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] shadow-[0_-6px_20px_rgba(44,32,20,0.08)]">
+        <div className="flex items-center gap-2.5 max-w-lg mx-auto">
+          <div className="shrink-0 pr-1">
+            <p className="text-[10px] uppercase tracking-wider text-[#8E8377] font-semibold">
+              Total
+            </p>
+            <p className="text-base font-bold text-[#2E251F] leading-tight">
+              {currency}
+              {(currentPrice * quantity).toLocaleString()}
+            </p>
+          </div>
+
+          <button
+            type="button"
+            onClick={handleAddToCart}
+            disabled={!isAvailable || isLoading}
+            className="flex-1 min-h-[44px] bg-[#845731] hover:bg-[#6E4726] active:scale-[0.98] disabled:opacity-55 text-white rounded-full font-semibold text-xs sm:text-sm px-4 flex items-center justify-center gap-1.5 transition-all shadow-sm"
+          >
+            {isLoading
+              ? "Adding..."
+              : isAvailable
+                ? "Add to Cart"
+                : "Out of Stock"}
+          </button>
+
+          {isAvailable && (
+            <button
+              type="button"
+              onClick={handleBuyNow}
+              disabled={isLoading}
+              className="min-h-[44px] bg-[#C85A32] hover:bg-[#B24D28] active:scale-[0.98] disabled:opacity-55 text-white rounded-full font-semibold text-xs sm:text-sm px-4 shrink-0 transition-all shadow-sm"
+            >
+              Buy Now
+            </button>
           )}
         </div>
       </div>
