@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import { getCustomerSession, getShopifyAuthConfig } from "@/lib/shopify-customer";
 import { redirect } from "next/navigation";
 
@@ -35,15 +36,22 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
   const errorMessage = params.error;
 
   return (
-    <div className="min-h-[85vh] flex items-center justify-center bg-white px-4 sm:px-6 py-12 md:py-20">
+    <div className="min-h-[85vh] flex items-center justify-center bg-[#FAF7F2] px-4 sm:px-6 py-12 md:py-20">
       <div className="w-full max-w-lg">
         {/* Main Card */}
-        <div className="bg-white border border-border/80 rounded-3xl p-6 sm:p-10 shadow-sm relative overflow-hidden">
+        <div className="bg-white border border-[#EAE1D6] rounded-3xl p-6 sm:p-10 shadow-sm relative overflow-hidden">
           {/* Subtle Top Accent */}
-          <div className="absolute top-0 left-0 right-0 h-1.5 bg-primary" />
+          <div className="absolute top-0 left-0 right-0 h-1.5 bg-[#845731]" />
 
           {/* Header */}
           <div className="text-center mb-8">
+            <Image
+              src="/adhir-mart-logo.png"
+              alt="Adhira Mart"
+              width={2048}
+              height={2048}
+              className="h-16 w-auto object-contain rounded-2xl mx-auto mb-4"
+            />
             <span className="inline-block text-[11px] font-bold uppercase tracking-[0.2em] text-taupe px-3 py-1 rounded-full bg-ivory mb-3">
               Customer Portal
             </span>
@@ -137,7 +145,8 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
           <div className="space-y-3">
             <Link
               href="/api/auth/login"
-              className="w-full flex items-center justify-center gap-2 py-4 px-6 rounded-2xl bg-primary text-white text-sm font-bold uppercase tracking-wider hover:bg-neutral-800 active:scale-[0.99] transition-all shadow-md group"
+              prefetch={false}
+              className="w-full flex items-center justify-center gap-2 py-4 px-6 rounded-2xl bg-[#845731] text-white text-sm font-bold uppercase tracking-wider hover:bg-[#6E4726] active:scale-[0.99] transition-all shadow-md group"
             >
               <span>Continue to Sign In / Sign Up</span>
               <svg

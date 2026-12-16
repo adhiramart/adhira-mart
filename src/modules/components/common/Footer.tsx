@@ -1,5 +1,6 @@
 import React from "react";
 import Link from "next/link";
+import Image from "next/image";
 
 const SHOP_LINKS = [
   { label: "Home Decor", href: "/collections/home-decor" },
@@ -34,59 +35,16 @@ export default function Footer() {
           <div className="col-span-2 lg:col-span-1 space-y-4">
             <Link
               href="/"
-              className="inline-flex items-center gap-2 select-none group"
-              aria-label="AdhiraMart Home"
+              className="inline-flex items-center select-none group"
+              aria-label="Adhira Mart Home"
             >
-              {/* Stylized Cart + 'A' Logo Mark */}
-              <svg
-                viewBox="0 0 36 28"
-                className="w-9 h-7 shrink-0 transition-transform duration-200 group-hover:scale-[1.03]"
-                fill="none"
-                aria-hidden="true"
-              >
-                {/* Motion speed streaks */}
-                <path
-                  d="M2 9.5h6.5M3.5 13h5M5.5 16.5h4"
-                  stroke="#D95B38"
-                  strokeWidth="1.9"
-                  strokeLinecap="round"
-                />
-                {/* Stylized 'A' inside basket */}
-                <path
-                  d="M17.2 15.2l3.1-7.4 2.8 7.4M18.2 13h3.9"
-                  stroke="#D95B38"
-                  strokeWidth="2.1"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-                {/* Shopping cart frame */}
-                <path
-                  d="M9.5 5.5h3.2l2.6 11.4h11.3l2.4-8.2H14"
-                  stroke="#2C221A"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-                {/* Cart bottom support */}
-                <path
-                  d="M14.5 19.5h12.5"
-                  stroke="#2C221A"
-                  strokeWidth="1.6"
-                  strokeLinecap="round"
-                />
-                {/* Cart wheels */}
-                <circle cx="16.5" cy="22.8" r="1.8" fill="#2C221A" />
-                <circle cx="25" cy="22.8" r="1.8" fill="#2C221A" />
-              </svg>
-
-              {/* Wordmark */}
-              <span
-                className="text-[22px] sm:text-[24px] tracking-[-0.02em] leading-none"
-                style={{ fontFamily: 'Georgia, "Times New Roman", Times, serif' }}
-              >
-                <span className="text-[#2C221A] font-normal">Adhira</span>
-                <span className="text-[#B84F2F] italic font-normal">Mart</span>
-              </span>
+              <Image
+                src="/adhir-mart-logo.png"
+                alt="Adhira Mart"
+                width={2048}
+                height={2048}
+                className="h-16 sm:h-20 w-auto object-contain rounded-2xl bg-[#FBFAF6] p-1.5 shadow-xs transition-transform duration-200 group-hover:scale-[1.03]"
+              />
             </Link>
 
             <p className="text-[13px] leading-relaxed text-[#E3D5C6] max-w-[235px]">

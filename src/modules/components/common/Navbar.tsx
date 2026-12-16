@@ -1,7 +1,8 @@
 "use client";
 
-import React, { useState, useEffect, useRef, useMemo, useSyncExternalStore } from "react";
+import React, { useState, useEffect, useRef, useMemo } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useCart } from "@/modules/context/CartContext";
 import type { ShopifyCollection } from "@/lib/products";
@@ -34,57 +35,16 @@ const FALLBACK_ALL_CATEGORIES: CategoryItem[] = [
   { label: "All Collections", href: "/collections/all" },
 ];
 
-const CURRENCY_OPTIONS = [
-  { code: "USD", symbol: "$", label: "USD ($)" },
-  { code: "INR", symbol: "₹", label: "INR (₹)" },
-  { code: "EUR", symbol: "€", label: "EUR (€)" },
-  { code: "GBP", symbol: "£", label: "GBP (£)" },
-];
-
-const CURRENCY_STORAGE_KEY = "adhira_currency";
-const CURRENCY_CHANGE_EVENT = "adhira-currency-change";
-
-function subscribeToCurrency(callback: () => void) {
-  window.addEventListener("storage", callback);
-  window.addEventListener(CURRENCY_CHANGE_EVENT, callback);
-  return () => {
-    window.removeEventListener("storage", callback);
-    window.removeEventListener(CURRENCY_CHANGE_EVENT, callback);
-  };
-}
-
-function getCurrencySnapshot() {
-  try {
-    return window.localStorage.getItem(CURRENCY_STORAGE_KEY) || "USD";
-  } catch {
-    return "USD";
-  }
-}
-
-function getServerCurrencySnapshot() {
-  return "USD";
-}
-
 export default function Navbar({ initialCollections = [] }: NavbarProps) {
   const router = useRouter();
   const { cart, openCart } = useCart();
 
   const [searchQuery, setSearchQuery] = useState("");
-  const currencyCode = useSyncExternalStore(
-    subscribeToCurrency,
-    getCurrencySnapshot,
-    getServerCurrencySnapshot
-  );
-  const selectedCurrency =
-    CURRENCY_OPTIONS.find((c) => c.code === currencyCode) || CURRENCY_OPTIONS[0];
-
-  const [isCurrencyOpen, setIsCurrencyOpen] = useState(false);
   const [isAccountOpen, setIsAccountOpen] = useState(false);
   const [isAllMenuOpen, setIsAllMenuOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [fetchedCollections, setFetchedCollections] = useState<ShopifyCollection[]>([]);
 
-  const currencyRef = useRef<HTMLDivElement>(null);
   const accountRef = useRef<HTMLDivElement>(null);
   const allMenuRef = useRef<HTMLDivElement>(null);
 
@@ -138,9 +98,6 @@ export default function Navbar({ initialCollections = [] }: NavbarProps) {
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
       const target = event.target as Node;
-      if (currencyRef.current && !currencyRef.current.contains(target)) {
-        setIsCurrencyOpen(false);
-      }
       if (accountRef.current && !accountRef.current.contains(target)) {
         setIsAccountOpen(false);
       }
@@ -151,7 +108,6 @@ export default function Navbar({ initialCollections = [] }: NavbarProps) {
 
     function handleKeyDown(event: KeyboardEvent) {
       if (event.key === "Escape") {
-        setIsCurrencyOpen(false);
         setIsAccountOpen(false);
         setIsAllMenuOpen(false);
         setIsMobileMenuOpen(false);
@@ -177,16 +133,6 @@ export default function Navbar({ initialCollections = [] }: NavbarProps) {
       document.body.style.overflow = "";
     };
   }, [isMobileMenuOpen]);
-
-  const handleCurrencySelect = (option: (typeof CURRENCY_OPTIONS)[number]) => {
-    setIsCurrencyOpen(false);
-    try {
-      window.localStorage.setItem(CURRENCY_STORAGE_KEY, option.code);
-      window.dispatchEvent(new Event(CURRENCY_CHANGE_EVENT));
-    } catch {
-      // Ignore storage write errors in restricted environments
-    }
-  };
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -250,59 +196,17 @@ export default function Navbar({ initialCollections = [] }: NavbarProps) {
 
             <Link
               href="/"
-              className="flex items-center gap-1.5 sm:gap-2 select-none group shrink-0"
-              aria-label="AdhiraMart Home"
+              className="flex items-center select-none group shrink-0"
+              aria-label="Adhira Mart Home"
             >
-              {/* Stylized Cart + 'A' Logo Mark */}
-              <svg
-                viewBox="0 0 36 28"
-                className="w-7 h-5 sm:w-9 sm:h-7 shrink-0 transition-transform duration-200 group-hover:scale-[1.03]"
-                fill="none"
-                aria-hidden="true"
-              >
-                {/* Motion speed streaks */}
-                <path
-                  d="M2 9.5h6.5M3.5 13h5M5.5 16.5h4"
-                  stroke="#D95B38"
-                  strokeWidth="1.9"
-                  strokeLinecap="round"
-                />
-                {/* Stylized 'A' inside basket */}
-                <path
-                  d="M17.2 15.2l3.1-7.4 2.8 7.4M18.2 13h3.9"
-                  stroke="#D95B38"
-                  strokeWidth="2.1"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-                {/* Shopping cart frame */}
-                <path
-                  d="M9.5 5.5h3.2l2.6 11.4h11.3l2.4-8.2H14"
-                  stroke="#362B24"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-                {/* Cart bottom support */}
-                <path
-                  d="M14.5 19.5h12.5"
-                  stroke="#362B24"
-                  strokeWidth="1.6"
-                  strokeLinecap="round"
-                />
-                {/* Cart wheels */}
-                <circle cx="16.5" cy="22.8" r="1.8" fill="#362B24" />
-                <circle cx="25" cy="22.8" r="1.8" fill="#362B24" />
-              </svg>
-
-              {/* Wordmark */}
-              <span
-                className="text-[19px] sm:text-[24px] tracking-[-0.02em] leading-none"
-                style={{ fontFamily: 'Georgia, "Times New Roman", Times, serif' }}
-              >
-                <span className="text-[#2E251F] font-normal">Adhira</span>
-                <span className="text-[#C85A32] italic font-normal">Mart</span>
-              </span>
+              <Image
+                src="/adhir-mart-logo.png"
+                alt="Adhira Mart"
+                width={2048}
+                height={2048}
+                priority
+                className="h-10 sm:h-11 w-auto object-contain rounded-lg transition-transform duration-200 group-hover:scale-[1.03]"
+              />
             </Link>
           </div>
 
@@ -366,45 +270,16 @@ export default function Navbar({ initialCollections = [] }: NavbarProps) {
             </form>
           </div>
 
-          {/* Right: Currency, Sign In & Cart */}
+          {/* Right: Dollar Indicator, Sign In & Cart */}
           <div className="flex items-center gap-1.5 sm:gap-3.5 shrink-0">
-            {/* Currency Selector Button */}
-            <div className="relative" ref={currencyRef}>
-              <button
-                type="button"
-                onClick={() => {
-                  setIsCurrencyOpen((prev) => !prev);
-                  setIsAccountOpen(false);
-                  setIsAllMenuOpen(false);
-                }}
-                aria-label={`Select currency, current ${selectedCurrency.code}`}
-                aria-haspopup="true"
-                aria-expanded={isCurrencyOpen}
-                className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-[#845731] hover:bg-[#6E4726] text-white font-bold text-sm sm:text-base flex items-center justify-center transition-colors cursor-pointer shadow-xs"
-              >
-                {selectedCurrency.symbol}
-              </button>
-
-              {isCurrencyOpen && (
-                <div className="absolute right-0 mt-2.5 w-36 rounded-2xl bg-white border border-[#EAE2D7] shadow-xl p-1.5 z-50">
-                  {CURRENCY_OPTIONS.map((option) => (
-                    <button
-                      key={option.code}
-                      type="button"
-                      onClick={() => handleCurrencySelect(option)}
-                      className={`w-full text-left px-3 py-2 rounded-xl text-xs sm:text-sm font-medium flex items-center justify-between transition-colors cursor-pointer ${
-                        selectedCurrency.code === option.code
-                          ? "bg-[#F3EDE5] text-[#845731] font-semibold"
-                          : "text-[#2E251F] hover:bg-[#FAF7F2]"
-                      }`}
-                    >
-                      <span>{option.code}</span>
-                      <span>{option.symbol}</span>
-                    </button>
-                  ))}
-                </div>
-              )}
-            </div>
+            {/* US Dollar Indicator */}
+            <span
+              title="Currency: USD ($)"
+              aria-label="Currency: US Dollar ($)"
+              className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-[#845731] text-white font-bold text-sm sm:text-base flex items-center justify-center shadow-xs select-none"
+            >
+              $
+            </span>
 
             {/* Sign In Dropdown / Link */}
             <div className="relative" ref={accountRef}>
@@ -412,7 +287,6 @@ export default function Navbar({ initialCollections = [] }: NavbarProps) {
                 type="button"
                 onClick={() => {
                   setIsAccountOpen((prev) => !prev);
-                  setIsCurrencyOpen(false);
                   setIsAllMenuOpen(false);
                 }}
                 aria-label="Account and Sign In"
@@ -605,7 +479,6 @@ export default function Navbar({ initialCollections = [] }: NavbarProps) {
                 type="button"
                 onClick={() => {
                   setIsAllMenuOpen((prev) => !prev);
-                  setIsCurrencyOpen(false);
                   setIsAccountOpen(false);
                 }}
                 aria-haspopup="true"
@@ -663,13 +536,20 @@ export default function Navbar({ initialCollections = [] }: NavbarProps) {
           />
           <div className="relative w-[84%] max-w-sm bg-[#FAF7F2] h-full shadow-2xl p-5 pb-[calc(1.5rem+env(safe-area-inset-bottom))] flex flex-col gap-5 overflow-y-auto border-r border-[#E6DDD2]">
             <div className="flex items-center justify-between pb-3 border-b border-[#EAE2D7]">
-              <span
-                className="text-xl tracking-[-0.02em]"
-                style={{ fontFamily: 'Georgia, "Times New Roman", Times, serif' }}
+              <Link
+                href="/"
+                onClick={() => setIsMobileMenuOpen(false)}
+                aria-label="Adhira Mart Home"
+                className="flex items-center shrink-0"
               >
-                <span className="text-[#2E251F]">Adhira</span>
-                <span className="text-[#C85A32] italic">Mart</span>
-              </span>
+                <Image
+                  src="/adhir-mart-logo.png"
+                  alt="Adhira Mart"
+                  width={2048}
+                  height={2048}
+                  className="h-10 w-auto object-contain rounded-lg"
+                />
+              </Link>
               <button
                 type="button"
                 onClick={() => setIsMobileMenuOpen(false)}
