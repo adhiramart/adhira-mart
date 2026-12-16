@@ -137,12 +137,13 @@ export default async function AccountPage() {
             >
               Shop Now
             </Link>
-            <a
+            <Link
               href="/api/auth/logout"
+              prefetch={false}
               className="px-5 py-2.5 rounded-xl bg-primary text-white text-xs font-bold uppercase tracking-wider hover:bg-neutral-800 transition-colors shadow-sm"
             >
               Sign Out
-            </a>
+            </Link>
           </div>
         </div>
 

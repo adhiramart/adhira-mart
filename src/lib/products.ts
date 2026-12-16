@@ -96,6 +96,63 @@ export async function getProducts(): Promise<ShopifyProduct[]> {
   return data.products.nodes;
 }
 
+export async function searchProducts(searchTerm: string): Promise<ShopifyProduct[]> {
+  const cleaned = searchTerm.trim();
+  if (!cleaned) return [];
+
+  const query = `
+    query SearchProducts($query: String!) {
+      products(first: 24, query: $query) {
+        nodes {
+          id
+          title
+          handle
+          description
+          productType
+          tags
+          featuredImage {
+            url
+            altText
+          }
+          priceRange {
+            minVariantPrice {
+              amount
+              currencyCode
+            }
+          }
+          compareAtPriceRange {
+            minVariantPrice {
+              amount
+              currencyCode
+            }
+          }
+          variants(first: 1) {
+            nodes {
+              id
+              availableForSale
+              compareAtPrice {
+                amount
+                currencyCode
+              }
+            }
+          }
+        }
+      }
+    }
+  `;
+
+  try {
+    const data = await shopifyFetch<ProductsResponse>({
+      query,
+      variables: { query: cleaned },
+    });
+    return data.products.nodes;
+  } catch (error) {
+    console.error(`Error searching products for "${cleaned}":`, error);
+    return [];
+  }
+}
+
 async function fetchRawCollectionProducts(handle: string): Promise<ShopifyProduct[]> {
   const query = `
     query getCollectionByHandle($handle: String!) {
@@ -456,4 +513,4 @@ export async function getShopifyCollections(): Promise<ShopifyCollection[]> {
     return [];
   }
 }
-
+
