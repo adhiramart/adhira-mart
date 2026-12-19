@@ -8,18 +8,18 @@ import { getProducts, getProductsByCollection } from "../lib/products";
 const STORY_PILLARS = [
   {
     number: "01",
-    title: "Artisan-Sourced",
-    description: "Every maker is vetted for craft quality and ethical practices.",
+    title: "Thoughtfully Curated",
+    description: "Handpicked pieces selected for everyday quality and lasting design.",
   },
   {
     number: "02",
-    title: "Plastic-Free Packaging",
-    description: "All orders ship in biodegradable, compostable materials.",
+    title: "Protective Packaging",
+    description: "Orders are carefully packed to arrive safely at your doorstep.",
   },
   {
     number: "03",
-    title: "Carbon-Offset Delivery",
-    description: "We offset 100% of shipping emissions on every order.",
+    title: "Tracked US Delivery",
+    description: "Reliable shipping with order tracking from dispatch to delivery.",
   },
 ];
 
@@ -46,8 +46,8 @@ const TRUST_FEATURES = [
     ),
   },
   {
-    title: "Plastic-Free",
-    subtitle: "Biodegradable packaging",
+    title: "Quality Curated",
+    subtitle: "Carefully selected goods",
     icon: (
       <svg
         className="w-5 h-5"
@@ -59,19 +59,14 @@ const TRUST_FEATURES = [
         <path
           strokeLinecap="round"
           strokeLinejoin="round"
-          d="M17.5 6.5c-4.5 0-8.5 2.3-10.4 6.1-.8 1.6-1.1 3.4-.9 5.2 1.8.2 3.6-.1 5.2-.9 3.8-1.9 6.1-5.9 6.1-10.4z"
-        />
-        <path
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          d="M6.2 17.8L12.5 11.5"
+          d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
         />
       </svg>
     ),
   },
   {
     title: "7-Day Returns",
-    subtitle: "Hassle-free, no questions",
+    subtitle: "Easy 7-day return window",
     icon: (
       <svg
         className="w-5 h-5"
@@ -95,7 +90,7 @@ const TRUST_FEATURES = [
   },
   {
     title: "Secure Checkout",
-    subtitle: "100% safe & encrypted",
+    subtitle: "Encrypted Shopify checkout",
     icon: (
       <svg
         className="w-5 h-5"
@@ -126,7 +121,7 @@ export default async function HomePage() {
     getProductsByCollection("recommended-products").catch(() => []),
   ]);
 
-  const trendingProducts =
+  const bestSellingProducts =
     allProducts.length > 0
       ? allProducts.slice(0, 8)
       : recommended.length > 0
@@ -138,7 +133,7 @@ export default async function HomePage() {
       {/* Full-Bleed Hero & Trust Strip */}
       <Hero />
 
-      {/* Trending Right Now Section */}
+      {/* Best-Selling Product in Collection Section */}
       <section
         id="trending-now"
         className="w-full bg-[#EFE9DF] py-10 sm:py-16 lg:py-20 scroll-mt-28 md:scroll-mt-32"
@@ -150,32 +145,32 @@ export default async function HomePage() {
                 MOST LOVED
               </p>
               <h2 className="font-editorial text-2xl sm:text-3xl lg:text-4xl font-bold text-[#2E251F]">
-                Trending Right Now
+                Best‑Selling Product in Collection
               </h2>
             </div>
 
             <Link
-              href="/collections/trending"
+              href="/collections/best-selling"
               className="text-xs sm:text-sm font-medium text-[#845731] hover:text-[#6E4726] inline-flex items-center gap-1 shrink-0 transition-colors"
             >
               <span>Shop all</span>
-              <span className="hidden sm:inline">trending</span>
+              <span className="hidden sm:inline">best‑selling</span>
               <span>&rarr;</span>
             </Link>
           </div>
 
-          {trendingProducts.length === 0 ? (
+          {bestSellingProducts.length === 0 ? (
             <div className="p-8 bg-white border border-[#EAE1D6] rounded-2xl text-center text-[#75695E] max-w-xl mx-auto">
               No products found in your Shopify admin. Add products in Shopify
               Admin to see them here.
             </div>
           ) : (
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5 lg:gap-6">
-              {trendingProducts.map((product) => (
+              {bestSellingProducts.map((product) => (
                 <ProductsCard
                   key={product.id}
                   product={product}
-                  badgeLabel={product.tags?.[0] || "Trending"}
+                  badgeLabel={product.tags?.[0] || "best‑selling"}
                 />
               ))}
             </div>
@@ -214,7 +209,7 @@ export default async function HomePage() {
               <div className="relative w-full aspect-[4/3.2] rounded-2xl sm:rounded-3xl overflow-hidden bg-[#EDE5DB] shadow-[0_14px_34px_rgba(44,32,20,0.08)]">
                 <Image
                   src="/assets/home/home-decor.jpg"
-                  alt="Warm earth-conscious home interior"
+                  alt="Warm curated home interior"
                   fill
                   className="object-cover"
                   sizes="(max-width: 1024px) 100vw, 560px"
@@ -223,10 +218,10 @@ export default async function HomePage() {
 
               <div className="absolute bottom-3 right-3 sm:bottom-5 sm:right-5 bg-white/95 backdrop-blur-xs border border-[#EAE1D6] rounded-2xl px-4 py-2.5 sm:px-5 sm:py-3.5 shadow-[0_10px_28px_rgba(44,32,20,0.1)]">
                 <p className="font-editorial text-xl sm:text-3xl font-bold text-[#845731] leading-none">
-                  100%
+                  Curated
                 </p>
                 <p className="text-[10.5px] sm:text-[11px] font-medium text-[#75695E] mt-1">
-                  Earth-Conscious Materials
+                  Quality Everyday Goods
                 </p>
               </div>
             </div>

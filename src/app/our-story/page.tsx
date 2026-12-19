@@ -5,34 +5,34 @@ import Link from "next/link";
 export const metadata: Metadata = {
   title: "Our Story | AdhiraMart",
   description:
-    "Discover how AdhiraMart curates artisan-crafted, earth-conscious objects for slow living and thoughtful homes.",
+    "Discover how AdhiraMart curates thoughtful home decor, personal care, and everyday essentials.",
 };
 
 const PILLARS = [
   {
     number: "01",
-    title: "Artisan-Sourced",
+    title: "Thoughtfully Curated",
     description:
-      "Every maker and studio is carefully vetted for authentic craftsmanship, fair wages, and ethical production practices.",
+      "Every piece in our catalog is selected for practical quality, timeless design, and reliable everyday use.",
   },
   {
     number: "02",
-    title: "Plastic-Free Packaging",
+    title: "Protective Packaging",
     description:
-      "All orders ship in biodegradable, recyclable, and compostable materials designed to protect both your goods and the planet.",
+      "Orders are packed with care to protect delicate ceramics, home accents, and daily essentials during transit.",
   },
   {
     number: "03",
-    title: "Carbon-Offset Delivery",
+    title: "Tracked US Delivery",
     description:
-      "We offset 100% of shipping emissions on every order so conscious shopping never costs the earth.",
+      "We provide clear order updates and shipment tracking from dispatch right to your doorstep.",
   },
 ];
 
 const HIGHLIGHTS = [
-  { value: "100%", label: "Earth-Conscious Materials" },
+  { value: "Curated", label: "Quality Everyday Picks" },
   { value: "Small-Batch", label: "Independent Makers & Studios" },
-  { value: "7-Day", label: "Hassle-Free Easy Returns" },
+  { value: "7-Day", label: "Easy Return Window" },
 ];
 
 export default function OurStoryPage() {
@@ -82,10 +82,10 @@ export default function OurStoryPage() {
                 <span>&rarr;</span>
               </Link>
               <Link
-                href="/collections/trending"
+                href="/collections/best-selling"
                 className="min-h-[44px] inline-flex items-center justify-center gap-2 rounded-full bg-[#EDE5DB] hover:bg-[#E3D8CB] text-[#2E251F] text-sm font-medium px-7 py-3 transition-colors"
               >
-                <span>Shop Trending Picks</span>
+                <span>Shop best‑selling Picks</span>
               </Link>
             </div>
           </div>
@@ -105,10 +105,10 @@ export default function OurStoryPage() {
 
             <div className="absolute bottom-3 right-3 sm:bottom-5 sm:right-5 bg-white/95 backdrop-blur-xs border border-[#EAE1D6] rounded-2xl px-4 py-2.5 sm:px-5 sm:py-3.5 shadow-[0_10px_28px_rgba(44,32,20,0.1)]">
               <p className="font-editorial text-xl sm:text-3xl font-bold text-[#845731] leading-none">
-                100%
+                Curated
               </p>
               <p className="text-[10.5px] sm:text-[11px] font-medium text-[#75695E] mt-1">
-                Earth-Conscious Materials
+                Quality Everyday Goods
               </p>
             </div>
           </div>

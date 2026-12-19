@@ -51,7 +51,7 @@ export default function ProductsCard({
       ? Math.round(((compareAtPrice - currentPrice) / compareAtPrice) * 100)
       : null;
 
-  const topLeftBadge = badgeLabel || product.tags?.[0] || "Trending";
+  const topLeftBadge = badgeLabel || product.tags?.[0] || "best‑selling";
   const displayCategory = categoryLabel || product.productType || "Curated";
   const productHref = `/product/${product.handle}`;
 
