@@ -37,9 +37,9 @@ const HERO_SLIDES: HeroSlide[] = [
     ctaLabel: "Explore Home Decor",
     ctaHref: "/collections/home-decor",
     note: "New arrivals every week",
-    image: "/assets/home/home-decor-banner.jpg",
-    imageAlt: "Cozy textured pillows, woven basket, and wooden coffee table in a warm living space",
-    objectPosition: "object-[50%_55%]",
+    image: "/assets/home/home-decor.jpg",
+    imageAlt: "Ribbed ceramic vase with eucalyptus branches and textured pillow",
+    objectPosition: "object-[50%_52%]",
   },
   {
     id: "womens-edit",
@@ -78,7 +78,7 @@ const HERO_SLIDES: HeroSlide[] = [
       "Soft organic cottons and comforting keepsakes designed to grow through every milestone.",
     ctaLabel: "Explore Kids",
     ctaHref: "/collections/kids",
-    note: "Soft everyday essentials",
+    note: "Earth-conscious materials",
     image: "/assets/home/kids.jpg",
     imageAlt: "Smiling child holding a soft plush teddy bear",
     objectPosition: "object-[50%_15%]",
@@ -86,8 +86,8 @@ const HERO_SLIDES: HeroSlide[] = [
 ];
 
 const TRUST_STRIP_ITEMS = [
-  "Secure Shopify Checkout",
-  "Free Delivery Over $100",
+  "100% Secure Payments",
+  "Free Delivery",
   "7-Day Easy Returns",
   "24/7 Support",
 ];
@@ -242,7 +242,6 @@ export default function Hero() {
                     alt={slide.imageAlt}
                     fill
                     priority={index === 0}
-                    quality={95}
                     sizes="100vw"
                     className={`object-cover ${slide.objectPosition} transition-transform duration-700 ease-out motion-reduce:transition-none motion-reduce:transform-none ${
                       isActive && !prefersReducedMotion

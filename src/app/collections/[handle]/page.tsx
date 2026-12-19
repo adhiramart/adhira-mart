@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { redirect } from "next/navigation";
 import { getProducts, getProductsByCollection } from "@/lib/products";
 import ProductsCard from "@/modules/components/common/ProductsCard";
 
@@ -13,19 +12,15 @@ interface CollectionPageProps {
 
 export default async function CollectionPage({ params }: CollectionPageProps) {
   const { handle } = await params;
-  const collectionHandle = handle.replace(/\u2011/g, "-");
-  if (collectionHandle !== handle) {
-    redirect(`/collections/${collectionHandle}`);
-  }
-  const isAllCollection = collectionHandle.toLowerCase() === "all";
+  const isAllCollection = handle.toLowerCase() === "all";
 
   const products = isAllCollection
     ? await getProducts().catch(() => [])
-    : await getProductsByCollection(collectionHandle).catch(() => []);
+    : await getProductsByCollection(handle).catch(() => []);
 
   const displayTitle = isAllCollection
     ? "All Products"
-    : `${collectionHandle.replace(/-/g, " ")} Collection`;
+    : `${handle.replace(/-/g, " ")} Collection`;
 
   return (
     <main className="min-h-screen py-8 sm:py-12 px-3.5 sm:px-6 lg:px-8 bg-[#FAF7F2] text-[#2E251F]">
@@ -39,9 +34,7 @@ export default async function CollectionPage({ params }: CollectionPageProps) {
           </Link>
           <span>&rsaquo;</span>
           <span className="text-[#2E251F] font-semibold capitalize">
-            {isAllCollection
-              ? "All Products"
-              : collectionHandle.replace(/-/g, " ")}
+            {isAllCollection ? "All Products" : handle.replace(/-/g, " ")}
           </span>
         </nav>
 
@@ -86,11 +79,7 @@ export default async function CollectionPage({ params }: CollectionPageProps) {
               <ProductsCard
                 key={product.id}
                 product={product}
-                badgeLabel={
-                  isAllCollection
-                    ? undefined
-                    : collectionHandle.replace(/-/g, " ")
-                }
+                badgeLabel={isAllCollection ? undefined : handle.replace(/-/g, " ")}
               />
             ))}
           </div>
