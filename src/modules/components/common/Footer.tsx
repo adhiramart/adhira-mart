@@ -9,7 +9,7 @@ const SHOP_LINKS = [
   { label: "Pets", href: "/collections/pets" },
   { label: "Kids", href: "/collections/kids" },
   { label: "New Arrivals", href: "/collections/new-arrivals" },
-  { label: "Trending", href: "/collections/trending" },
+  { label: "Best‑Selling", href: "/collections/best-selling" },
 ];
 
 const COMPANY_LINKS = [
@@ -52,51 +52,7 @@ export default function Footer() {
               shipped carefully.
             </p>
 
-            {/* Social Links */}
-            <div className="flex items-center gap-2.5 pt-1">
-              <a
-                href="https://instagram.com"
-                target="_blank"
-                rel="noreferrer"
-                aria-label="AdhiraMart on Instagram"
-                className="w-8 h-8 rounded-full border border-[#9E7554] bg-[#865B37]/60 hover:bg-[#8E623D] text-[#EFE3D7] flex items-center justify-center transition-colors"
-              >
-                <svg
-                  className="w-4 h-4"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                  strokeWidth="1.75"
-                >
-                  <rect x="3.5" y="3.5" width="17" height="17" rx="5" />
-                  <circle cx="12" cy="12" r="3.8" />
-                  <circle cx="17.2" cy="6.8" r="0.9" fill="currentColor" stroke="none" />
-                </svg>
-              </a>
 
-              <a
-                href="https://youtube.com"
-                target="_blank"
-                rel="noreferrer"
-                aria-label="AdhiraMart on YouTube"
-                className="w-8 h-8 rounded-full border border-[#9E7554] bg-[#865B37]/60 hover:bg-[#8E623D] text-[#EFE3D7] flex items-center justify-center transition-colors"
-              >
-                <svg
-                  className="w-4 h-4"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                  strokeWidth="1.75"
-                >
-                  <rect x="3" y="5.5" width="18" height="13" rx="4" />
-                  <path
-                    d="M10.5 9.5l4.5 2.5-4.5 2.5V9.5z"
-                    fill="currentColor"
-                    stroke="none"
-                  />
-                </svg>
-              </a>
-            </div>
           </div>
 
           {/* Shop Column */}
