@@ -118,22 +118,29 @@ export default function ProductInfoSection({
     if (!selectedVariant || !isAvailable || isBuyingNow) return;
     setIsBuyingNow(true);
     setFeedback(null);
+
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 12000);
+
     try {
       const res = await fetch("/api/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ variantId: selectedVariant.id, quantity }),
+        signal: controller.signal,
       });
       const data = await res.json();
       if (data.checkoutUrl) {
-        window.location.href = data.checkoutUrl;
+        window.location.assign(data.checkoutUrl);
       } else {
         throw new Error(data.error || "Unable to start checkout");
       }
     } catch (err) {
       console.error("Buy Now checkout error:", err);
-      setFeedback("Could not proceed to checkout. Please try again.");
+      setFeedback("Checkout is taking longer than expected. Please try again.");
       setIsBuyingNow(false);
+    } finally {
+      clearTimeout(timeoutId);
     }
   };
 

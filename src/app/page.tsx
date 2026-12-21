@@ -13,8 +13,8 @@ const STORY_PILLARS = [
   },
   {
     number: "02",
-    title: "Plastic-Free Packaging",
-    description: "All orders ship in biodegradable, compostable materials.",
+    title: "Protective Packaging",
+    description: "Orders are carefully packed to arrive safely at your doorstep.",
   },
   {
     number: "03",
@@ -46,8 +46,8 @@ const TRUST_FEATURES = [
     ),
   },
   {
-    title: "Plastic-Free",
-    subtitle: "Biodegradable packaging",
+    title: "Quality Curated",
+    subtitle: "Carefully selected goods",
     icon: (
       <svg
         className="w-5 h-5"
