@@ -83,7 +83,7 @@ export default function CartDrawer() {
       {/* Slide-over panel */}
       <div
         ref={drawerRef}
-        className="relative w-full max-w-md bg-[#FAF7F2] h-full shadow-2xl flex flex-col z-10 animate-in slide-in-from-right duration-300"
+        className="relative w-full max-w-md bg-[#FAF7F2] h-[100dvh] max-h-[100dvh] shadow-2xl flex flex-col z-10 animate-in slide-in-from-right duration-300"
       >
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-5 border-b border-border bg-white">
@@ -126,7 +126,7 @@ export default function CartDrawer() {
         </div>
 
         {/* Cart items list */}
-        <div className="flex-1 overflow-y-auto p-6 space-y-4">
+        <div className="flex-1 min-h-0 overflow-y-auto p-5 sm:p-6 space-y-4">
           {lines.length === 0 ? (
             <div className="h-full flex flex-col items-center justify-center text-center py-12">
               <div className="w-16 h-16 rounded-full bg-secondary flex items-center justify-center text-muted mb-4">
