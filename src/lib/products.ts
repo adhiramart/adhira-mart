@@ -214,18 +214,30 @@ async function fetchRawCollectionProducts(handle: string): Promise<ShopifyProduc
   }
 }
 
-export async function getProductsByCollection(handle: string): Promise<ShopifyProduct[]> {
-  const primary = await fetchRawCollectionProducts(handle);
+const COLLECTION_HANDLE_ALIASES: Record<string, string[]> = {
+  "kitchen-dining": ["kitchen-and-dining", "kitchen"],
+  "personal-care": ["personal-care-and-beauty", "skincare"],
+  "home-decor": ["home-and-decor", "decor"],
+  "best-selling": ["best-selling-product", "best-selling-products", "best-sellers"],
+  "new-arrivals": ["new-arrival", "new-arrivals-1"],
+  trending: ["trending-now", "trending-products"],
+  pets: ["pet", "pet-supplies"],
+};
 
-  // If handle is new-arrivals, check if duplicate handle new-arrivals-1 has more products
-  if (handle === "new-arrivals") {
-    const secondary = await fetchRawCollectionProducts("new-arrivals-1");
-    if (secondary.length > primary.length) {
-      return secondary;
+export async function getProductsByCollection(handle: string): Promise<ShopifyProduct[]> {
+  const candidates = [
+    handle,
+    ...(COLLECTION_HANDLE_ALIASES[handle.toLowerCase()] || []),
+  ];
+
+  for (const candidate of candidates) {
+    const products = await fetchRawCollectionProducts(candidate);
+    if (products.length > 0) {
+      return products;
     }
   }
 
-  return primary;
+  return [];
 }
 
 export interface ShopifyProductImage {

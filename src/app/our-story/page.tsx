@@ -17,9 +17,9 @@ const PILLARS = [
   },
   {
     number: "02",
-    title: "Plastic-Free Packaging",
+    title: "Protective Packaging",
     description:
-      "All orders ship in biodegradable, recyclable, and compostable materials designed to protect both your goods and the planet.",
+      "Orders are packed with care to protect delicate ceramics, home accents, and daily essentials during transit.",
   },
   {
     number: "03",
