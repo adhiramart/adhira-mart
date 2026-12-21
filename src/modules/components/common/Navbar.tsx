@@ -22,7 +22,7 @@ const PRIMARY_CATEGORIES: CategoryItem[] = [
   { label: "Kitchen & Dining", href: "/collections/kitchen-dining" },
   { label: "Pets", href: "/collections/pets" },
   { label: "Kids", href: "/collections/kids" },
-  { label: "best‑selling", href: "/collections/best-selling" },
+  { label: "Best Selling", href: "/collections/best-selling" },
   { label: "New Arrivals", href: "/collections/new-arrivals" },
 ];
 
@@ -310,9 +310,8 @@ export default function Navbar({ initialCollections = [] }: NavbarProps) {
                 </svg>
                 <span className="hidden sm:inline whitespace-nowrap">Sign In</span>
                 <svg
-                  className={`w-3.5 h-3.5 transition-transform duration-200 ${
-                    isAccountOpen ? "rotate-180" : ""
-                  }`}
+                  className={`w-3.5 h-3.5 transition-transform duration-200 ${isAccountOpen ? "rotate-180" : ""
+                    }`}
                   fill="none"
                   stroke="currentColor"
                   viewBox="0 0 24 24"
@@ -487,9 +486,8 @@ export default function Navbar({ initialCollections = [] }: NavbarProps) {
               >
                 <span>All</span>
                 <svg
-                  className={`w-3.5 h-3.5 transition-transform duration-200 ${
-                    isAllMenuOpen ? "rotate-180" : ""
-                  }`}
+                  className={`w-3.5 h-3.5 transition-transform duration-200 ${isAllMenuOpen ? "rotate-180" : ""
+                    }`}
                   fill="none"
                   stroke="currentColor"
                   viewBox="0 0 24 24"
