@@ -22,7 +22,7 @@ const PRIMARY_CATEGORIES: CategoryItem[] = [
   { label: "Kitchen & Dining", href: "/collections/kitchen-dining" },
   { label: "Pets", href: "/collections/pets" },
   { label: "Kids", href: "/collections/kids" },
-  { label: "best‑selling", href: "/collections/best-selling" },
+  { label: "Best Selling", href: "/collections/best-selling" },
   { label: "New Arrivals", href: "/collections/new-arrivals" },
 ];
 

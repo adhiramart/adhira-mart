@@ -51,7 +51,7 @@ const HERO_SLIDES: HeroSlide[] = [
     ctaLabel: "Explore Women's Edit",
     ctaHref: "/collections/women",
     note: "Curated wardrobe staples",
-    image: "/assets/home/women.jpg",
+    image: "/assets/home/hero-lifestyle.jpg",
     imageAlt: "Woman wearing a tailored camel blazer and cream trousers",
     objectPosition: "object-[50%_14%]",
   },
@@ -65,7 +65,7 @@ const HERO_SLIDES: HeroSlide[] = [
     ctaLabel: "Shop New Arrivals",
     ctaHref: "/collections/new-arrivals",
     note: "Updated weekly",
-    image: "/assets/home/hero-lifestyle.jpg",
+    image: "/assets/home/Hero2.png",
     imageAlt: "Mother and daughter relaxing together on a textured sofa",
     objectPosition: "object-[60%_22%]",
   },
@@ -93,7 +93,7 @@ const TRUST_STRIP_ITEMS = [
 ];
 
 function subscribeReducedMotion(callback: () => void) {
-  if (typeof window === "undefined") return () => {};
+  if (typeof window === "undefined") return () => { };
   const mql = window.matchMedia("(prefers-reduced-motion: reduce)");
   mql.addEventListener("change", callback);
   return () => mql.removeEventListener("change", callback);
@@ -243,11 +243,10 @@ export default function Hero() {
                     fill
                     priority={index === 0}
                     sizes="100vw"
-                    className={`object-cover ${slide.objectPosition} transition-transform duration-700 ease-out motion-reduce:transition-none motion-reduce:transform-none ${
-                      isActive && !prefersReducedMotion
+                    className={`object-cover ${slide.objectPosition} transition-transform duration-700 ease-out motion-reduce:transition-none motion-reduce:transform-none ${isActive && !prefersReducedMotion
                         ? "scale-[1.03]"
                         : "scale-100"
-                    }`}
+                      }`}
                   />
 
                   {/* Subtle Directional Scrims for Crisp Readability */}
@@ -353,11 +352,10 @@ export default function Hero() {
                 onClick={() => scrollToSlide(idx)}
                 aria-label={`Go to slide ${idx + 1}: ${slide.badge}`}
                 aria-current={isActive ? "true" : undefined}
-                className={`h-2 rounded-full transition-all duration-300 cursor-pointer focus:outline-none focus:ring-2 focus:ring-white/80 ${
-                  isActive
+                className={`h-2 rounded-full transition-all duration-300 cursor-pointer focus:outline-none focus:ring-2 focus:ring-white/80 ${isActive
                     ? "w-6 bg-[#E5AD80]"
                     : "w-2 bg-white/45 hover:bg-white/75"
-                }`}
+                  }`}
               />
             );
           })}
