@@ -681,7 +681,7 @@ export default function ProductInfoSection({
         data-mobile-buy-bar
         className="fixed bottom-0 inset-x-0 z-40 lg:hidden bg-[#FAF7F2] border-t border-[#EAE1D6] px-4 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] shadow-[0_-6px_20px_rgba(44,32,20,0.08)]">
         <div className="flex items-center gap-2.5 max-w-lg mx-auto">
-          <div className="shrink-0 pr-1">
+          <div className="shrink-0 pr-1 hidden min-[300px]:block">
             <p className="text-[10px] uppercase tracking-wider text-[#8E8377] font-semibold">
               Total
             </p>
@@ -694,7 +694,7 @@ export default function ProductInfoSection({
             type="button"
             onClick={handleAddToCart}
             disabled={!isAvailable || isLoading}
-            className="flex-1 min-h-[44px] bg-[#845731] hover:bg-[#6E4726] active:scale-[0.98] disabled:opacity-55 text-white rounded-full font-semibold text-xs sm:text-sm px-4 flex items-center justify-center gap-1.5 transition-all shadow-sm"
+            className="flex-1 min-w-0 min-h-[44px] whitespace-nowrap bg-[#845731] hover:bg-[#6E4726] active:scale-[0.98] disabled:opacity-55 text-white rounded-full font-semibold text-xs sm:text-sm px-3 sm:px-4 flex items-center justify-center gap-1.5 transition-all shadow-sm"
           >
             {isLoading
               ? "Adding..."
@@ -708,7 +708,7 @@ export default function ProductInfoSection({
               type="button"
               onClick={handleBuyNow}
               disabled={isLoading || isBuyingNow}
-              className="min-h-[44px] bg-[#C85A32] hover:bg-[#B24D28] active:scale-[0.98] disabled:opacity-55 text-white rounded-full font-semibold text-xs sm:text-sm px-4 shrink-0 transition-all shadow-sm"
+              className="min-h-[44px] whitespace-nowrap bg-[#C85A32] hover:bg-[#B24D28] active:scale-[0.98] disabled:opacity-55 text-white rounded-full font-semibold text-xs sm:text-sm px-3 sm:px-4 shrink-0 transition-all shadow-sm"
             >
               {isBuyingNow ? "Redirecting..." : "Buy Now"}
             </button>

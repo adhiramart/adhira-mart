@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { exchangeCodeForTokens, getAppBaseUrl, getRedirectUri } from "@/lib/shopify-customer";
 import { getSafeReturnTo } from "@/lib/safe-redirect";
+import { SIGNED_IN_FLAG_COOKIE } from "@/lib/auth-flag";
 
 export async function GET(request: NextRequest) {
   const searchParams = request.nextUrl.searchParams;
@@ -63,6 +64,16 @@ export async function GET(request: NextRequest) {
       sameSite: "lax",
       path: "/",
       maxAge: tokens.expires_in || 7200, // typically 2 hours
+    });
+
+    // Readable (non-secret) hint so the UI can show the right loading screen.
+    // Same lifetime as the access token, since the account page needs that token.
+    cookieStore.set(SIGNED_IN_FLAG_COOKIE, "1", {
+      httpOnly: false,
+      secure: isSecure,
+      sameSite: "lax",
+      path: "/",
+      maxAge: tokens.expires_in || 7200,
     });
 
     // Set Customer Refresh Token cookie if provided

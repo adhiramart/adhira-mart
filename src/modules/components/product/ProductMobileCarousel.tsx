@@ -62,6 +62,15 @@ export default function ProductMobileCarousel({
     if (emblaApi) emblaApi.scrollNext();
   }, [emblaApi]);
 
+  // Sliding window of pagination dots centred on the active slide
+  const MAX_DOTS = 7;
+  const dotCount = Math.min(images.length, MAX_DOTS);
+  const dotStart = Math.min(
+    Math.max(0, selectedIndex - Math.floor(MAX_DOTS / 2)),
+    Math.max(0, images.length - MAX_DOTS)
+  );
+  const visibleDots = Array.from({ length: dotCount }, (_, i) => dotStart + i);
+
   if (images.length === 0) {
     return (
       <div className="w-full aspect-square bg-white border border-[#EAE1D6] rounded-3xl flex items-center justify-center text-muted">
@@ -135,29 +144,41 @@ export default function ProductMobileCarousel({
 
       {/* Counter Pill & Dots */}
       {images.length > 1 && (
-        <div className="mt-3 flex items-center justify-center gap-2">
-          {/* Pagination dots mapped directly from images */}
-          <div className="flex items-center gap-1.5">
-            {images.map((_, idx) => (
-              <button
-                key={idx}
-                type="button"
-                onClick={() => emblaApi?.scrollTo(idx)}
-                aria-label={`Go to slide ${idx + 1}`}
-                className="py-2 px-0.5 -my-2 flex items-center"
-              >
-                <span
-                  className={`block h-2 rounded-full transition-all duration-300 ${
-                    idx === selectedIndex
-                      ? "w-6 bg-[#845731]"
-                      : "w-2 bg-[#D8CCC0] hover:bg-[#B8A899]"
-                  }`}
-                />
-              </button>
-            ))}
+        <div className="mt-3 flex items-center justify-center gap-3 min-w-0">
+          {/* Show at most MAX_DOTS dots in a window that follows the active slide,
+              so products with many images never overflow the screen width */}
+          <div className="flex items-center gap-1.5 min-w-0">
+            {visibleDots.map((idx) => {
+              const isActive = idx === selectedIndex;
+              // Shrink the dots at the window edges to hint that more images exist
+              const isEdge =
+                (idx === dotStart && dotStart > 0) ||
+                (idx === dotStart + visibleDots.length - 1 &&
+                  dotStart + visibleDots.length < images.length);
+              return (
+                <button
+                  key={idx}
+                  type="button"
+                  onClick={() => emblaApi?.scrollTo(idx)}
+                  aria-label={`Go to slide ${idx + 1}`}
+                  aria-current={isActive ? "true" : undefined}
+                  className="py-2 px-0.5 -my-2 flex items-center shrink-0"
+                >
+                  <span
+                    className={`block rounded-full transition-all duration-300 ${
+                      isActive
+                        ? "w-6 h-2 bg-[#845731]"
+                        : isEdge
+                          ? "w-1.5 h-1.5 bg-[#D8CCC0]"
+                          : "w-2 h-2 bg-[#D8CCC0] hover:bg-[#B8A899]"
+                    }`}
+                  />
+                </button>
+              );
+            })}
           </div>
 
-          <span className="text-xs font-semibold text-muted ml-2">
+          <span className="text-xs font-semibold text-muted shrink-0 tabular-nums">
             {selectedIndex + 1} / {images.length}
           </span>
         </div>

@@ -6,6 +6,8 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useCart } from "@/modules/context/CartContext";
 import { useBodyScrollLock } from "@/modules/hooks/useBodyScrollLock";
+import { hasSignedInFlag } from "@/lib/auth-flag";
+import SignInRedirectSkeleton from "./SignInRedirectSkeleton";
 import type { ShopifyCollection } from "@/lib/products";
 
 interface CategoryItem {
@@ -41,13 +43,12 @@ export default function Navbar({ initialCollections = [] }: NavbarProps) {
   const { cart, openCart } = useCart();
 
   const [searchQuery, setSearchQuery] = useState("");
-  const [isAccountOpen, setIsAccountOpen] = useState(false);
   const [isAllMenuOpen, setIsAllMenuOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [fetchedCollections, setFetchedCollections] = useState<ShopifyCollection[]>([]);
   const [isHeaderHidden, setIsHeaderHidden] = useState(false);
+  const [isRedirectingToSignIn, setIsRedirectingToSignIn] = useState(false);
 
-  const accountRef = useRef<HTMLDivElement>(null);
   const allMenuRef = useRef<HTMLDivElement>(null);
 
   // Fetch dynamic category collections from API only if not pre-provided by layout
@@ -107,9 +108,6 @@ export default function Navbar({ initialCollections = [] }: NavbarProps) {
   useEffect(() => {
     function handleClickOutside(event: PointerEvent) {
       const target = event.target as Node;
-      if (accountRef.current && !accountRef.current.contains(target)) {
-        setIsAccountOpen(false);
-      }
       if (allMenuRef.current && !allMenuRef.current.contains(target)) {
         setIsAllMenuOpen(false);
       }
@@ -117,7 +115,6 @@ export default function Navbar({ initialCollections = [] }: NavbarProps) {
 
     function handleKeyDown(event: KeyboardEvent) {
       if (event.key === "Escape") {
-        setIsAccountOpen(false);
         setIsAllMenuOpen(false);
         setIsMobileMenuOpen(false);
       }
@@ -150,8 +147,7 @@ export default function Navbar({ initialCollections = [] }: NavbarProps) {
         setIsHeaderHidden(false);
       } else if (delta > 6) {
         setIsHeaderHidden(true);
-        // Close any open dropdowns as the header slides out of view
-        setIsAccountOpen(false);
+        // Close the open dropdown as the header slides out of view
         setIsAllMenuOpen(false);
       } else if (delta < -6) {
         setIsHeaderHidden(false);
@@ -179,6 +175,31 @@ export default function Navbar({ initialCollections = [] }: NavbarProps) {
     };
   }, []);
 
+
+  // Signed-out visitors go straight to Shopify sign-in behind a skeleton that matches
+  // Shopify's page; signed-in customers navigate to /account (dashboard skeleton).
+  const handleAccountClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    setIsMobileMenuOpen(false);
+    if (hasSignedInFlag()) return;
+    // Let modified clicks (new tab / window) behave normally
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+    e.preventDefault();
+    setIsRedirectingToSignIn(true);
+    // Full-page navigation on purpose: this API route redirects off-site to Shopify,
+    // which client-side router navigation can't follow.
+    // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+    window.location.assign("/api/auth/login?return_to=%2Faccount");
+  };
+
+  // If the user comes back with the browser Back button, the page may be restored
+  // from the back/forward cache with the skeleton still showing: hide it again.
+  useEffect(() => {
+    const onPageShow = (event: PageTransitionEvent) => {
+      if (event.persisted) setIsRedirectingToSignIn(false);
+    };
+    window.addEventListener("pageshow", onPageShow);
+    return () => window.removeEventListener("pageshow", onPageShow);
+  }, []);
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -324,80 +345,33 @@ export default function Navbar({ initialCollections = [] }: NavbarProps) {
             </form>
           </div>
 
-          {/* Right: Dollar Indicator, Sign In & Cart */}
+          {/* Right: Sign In & Cart */}
           <div className="flex items-center gap-1.5 sm:gap-3.5 shrink-0">
-            {/* US Dollar Indicator */}
-            <span
-              title="Currency: USD ($)"
-              aria-label="Currency: US Dollar ($)"
-              className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-[#845731] text-white font-bold text-sm sm:text-base flex items-center justify-center shadow-xs select-none"
+            {/* Account / Sign In */}
+            <Link
+              href="/account"
+              prefetch={false}
+              onClick={handleAccountClick}
+              aria-label="Sign in or view your account"
+              className="h-10 min-w-10 px-2 flex items-center justify-center gap-1.5 rounded-full text-[#2E251F] hover:text-[#845731] hover:bg-[#F3EDE5] text-sm font-medium transition-colors"
             >
-              $
-            </span>
-
-            {/* Sign In Dropdown / Link */}
-            <div className="relative" ref={accountRef}>
-              <button
-                type="button"
-                onClick={() => {
-                  setIsAccountOpen((prev) => !prev);
-                  setIsAllMenuOpen(false);
-                }}
-                aria-label="Account and Sign In"
-                aria-haspopup="true"
-                aria-expanded={isAccountOpen}
-                className="flex items-center gap-1.5 py-1.5 px-1 text-[#2E251F] hover:text-[#845731] text-sm font-medium transition-colors cursor-pointer"
+              <svg
+                className="w-5 h-5 shrink-0"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+                strokeWidth="1.8"
+                aria-hidden="true"
               >
-                <svg
-                  className="w-[18px] h-[18px] shrink-0"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                  strokeWidth="1.8"
-                >
-                  <circle cx="12" cy="8" r="3.5" />
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M5.5 19.5a6.5 6.5 0 0113 0"
-                  />
-                </svg>
-                <span className="hidden sm:inline whitespace-nowrap">Sign In</span>
-                <svg
-                  className={`w-3.5 h-3.5 transition-transform duration-200 ${isAccountOpen ? "rotate-180" : ""
-                    }`}
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                  strokeWidth="2"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M19 9l-7 7-7-7"
-                  />
-                </svg>
-              </button>
-
-              {isAccountOpen && (
-                <div className="absolute right-0 mt-2.5 w-44 rounded-2xl bg-white border border-[#EAE2D7] shadow-xl p-1.5 z-50">
-                  <Link
-                    href="/account"
-                    onClick={() => setIsAccountOpen(false)}
-                    className="block px-3 py-2 rounded-xl text-sm font-medium text-[#2E251F] hover:bg-[#FAF7F2] hover:text-[#845731] transition-colors"
-                  >
-                    Sign In / Account
-                  </Link>
-                  <Link
-                    href="/cart"
-                    onClick={() => setIsAccountOpen(false)}
-                    className="block px-3 py-2 rounded-xl text-sm font-medium text-[#2E251F] hover:bg-[#FAF7F2] hover:text-[#845731] transition-colors"
-                  >
-                    View Cart
-                  </Link>
-                </div>
-              )}
-            </div>
+                <circle cx="12" cy="8" r="3.5" />
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M5.5 19.5a6.5 6.5 0 0113 0"
+                />
+              </svg>
+              <span className="hidden sm:inline whitespace-nowrap">Sign In</span>
+            </Link>
 
             {/* Cart Button */}
             <Link
@@ -531,10 +505,7 @@ export default function Navbar({ initialCollections = [] }: NavbarProps) {
             <div className="relative hidden lg:block" ref={allMenuRef}>
               <button
                 type="button"
-                onClick={() => {
-                  setIsAllMenuOpen((prev) => !prev);
-                  setIsAccountOpen(false);
-                }}
+                onClick={() => setIsAllMenuOpen((prev) => !prev)}
                 aria-haspopup="true"
                 aria-expanded={isAllMenuOpen}
                 className="inline-flex items-center gap-1 px-2.5 py-1.5 text-[12.5px] font-medium text-[#845731] hover:text-[#5E3C1E] transition-colors whitespace-nowrap cursor-pointer"
@@ -668,7 +639,8 @@ export default function Navbar({ initialCollections = [] }: NavbarProps) {
 
               <Link
                 href="/account"
-                onClick={() => setIsMobileMenuOpen(false)}
+                prefetch={false}
+                onClick={handleAccountClick}
                 className="flex items-center justify-center py-3 px-4 rounded-full bg-[#845731] text-white font-medium text-sm"
               >
                 Sign In / My Account
@@ -677,6 +649,8 @@ export default function Navbar({ initialCollections = [] }: NavbarProps) {
           </div>
         </div>
       )}
+
+      {isRedirectingToSignIn && <SignInRedirectSkeleton />}
     </>
   );
 }

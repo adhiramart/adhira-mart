@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { getAppBaseUrl, getShopifyAuthConfig } from "@/lib/shopify-customer";
+import { getSafeReturnTo } from "@/lib/safe-redirect";
+import { SIGNED_IN_FLAG_COOKIE } from "@/lib/auth-flag";
 
 export async function GET(request: NextRequest) {
   return handleLogout(request);
@@ -20,7 +22,7 @@ async function handleLogout(request: NextRequest) {
   const baseUrl = getAppBaseUrl(host, protocol);
 
   const searchParams = request.nextUrl.searchParams;
-  const returnTo = searchParams.get("return_to") || "/";
+  const returnTo = getSafeReturnTo(searchParams.get("return_to"), "/");
   const postLogoutRedirectUri = new URL(returnTo, baseUrl).toString();
 
   // If an id_token exists, redirect to Shopify's end-session logout endpoint
@@ -54,6 +56,7 @@ async function handleLogout(request: NextRequest) {
   response.cookies.set("shopify_auth_verifier", "", clearOptions);
   response.cookies.set("shopify_auth_state", "", clearOptions);
   response.cookies.set("shopify_auth_return_to", "", clearOptions);
+  response.cookies.set(SIGNED_IN_FLAG_COOKIE, "", { ...clearOptions, httpOnly: false });
 
   return response;
 }
