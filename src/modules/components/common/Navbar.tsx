@@ -6,6 +6,7 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useCart } from "@/modules/context/CartContext";
 import { useBodyScrollLock } from "@/modules/hooks/useBodyScrollLock";
+import { useOnPageRestore } from "@/modules/hooks/useOnPageRestore";
 import { hasSignedInFlag } from "@/lib/auth-flag";
 import SignInRedirectSkeleton from "./SignInRedirectSkeleton";
 import type { ShopifyCollection } from "@/lib/products";
@@ -193,13 +194,7 @@ export default function Navbar({ initialCollections = [] }: NavbarProps) {
 
   // If the user comes back with the browser Back button, the page may be restored
   // from the back/forward cache with the skeleton still showing: hide it again.
-  useEffect(() => {
-    const onPageShow = (event: PageTransitionEvent) => {
-      if (event.persisted) setIsRedirectingToSignIn(false);
-    };
-    window.addEventListener("pageshow", onPageShow);
-    return () => window.removeEventListener("pageshow", onPageShow);
-  }, []);
+  useOnPageRestore(() => setIsRedirectingToSignIn(false));
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();

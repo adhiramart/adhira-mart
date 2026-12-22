@@ -7,6 +7,7 @@ import {
 } from "@/lib/products";
 import { useCart } from "@/modules/context/CartContext";
 import { formatMoney } from "@/modules/utils/money";
+import { useOnPageRestore } from "@/modules/hooks/useOnPageRestore";
 
 interface ProductInfoSectionProps {
   product: ShopifyProductDetail;
@@ -48,6 +49,9 @@ export default function ProductInfoSection({
   const [deliveryStatus, setDeliveryStatus] = useState<{ ok: boolean; message: string } | null>(null);
   const [copied, setCopied] = useState(false);
   const [isBuyingNow, setIsBuyingNow] = useState(false);
+
+  // Back from Shopify checkout: the page is restored as it was, so stop the spinner
+  useOnPageRestore(() => setIsBuyingNow(false));
   const [activeTab, setActiveTab] = useState<"details" | "reviews" | "faqs">("details");
 
   // Determine current price and compare-at price

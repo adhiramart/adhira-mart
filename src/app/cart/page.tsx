@@ -4,11 +4,15 @@ import React from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useCart } from "@/modules/context/CartContext";
+import { useOnPageRestore } from "@/modules/hooks/useOnPageRestore";
 import { formatMoney, getFreeShippingThreshold } from "@/modules/utils/money";
 
 export default function CartPage() {
   const { cart, updateQuantity, removeItem, isLoading, error } = useCart();
   const [isCheckingOut, setIsCheckingOut] = React.useState(false);
+
+  // Back from Shopify checkout: the page is restored as it was, so stop the spinner
+  useOnPageRestore(() => setIsCheckingOut(false));
 
   const lines = cart?.lines.nodes || [];
   const subtotal = cart?.cost?.subtotalAmount;

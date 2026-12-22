@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useCart } from "@/modules/context/CartContext";
 import { useBodyScrollLock } from "@/modules/hooks/useBodyScrollLock";
+import { useOnPageRestore } from "@/modules/hooks/useOnPageRestore";
 import { formatMoney, getFreeShippingThreshold } from "@/modules/utils/money";
 
 export default function CartDrawer() {
@@ -38,6 +39,9 @@ export default function CartDrawer() {
     }
   };
 
+  // Back from Shopify checkout: the page is restored as it was, so stop the spinner
+  useOnPageRestore(() => setIsCheckingOut(false));
+
   // Prevent the page behind the drawer from scrolling
   useBodyScrollLock(isOpen);
 
@@ -58,7 +62,6 @@ export default function CartDrawer() {
   const currencyCode = subtotal?.currencyCode || lines[0]?.merchandise.price.currencyCode || "USD";
   const subtotalNum = subtotal ? parseFloat(subtotal.amount) : 0;
   const freeShippingThreshold = getFreeShippingThreshold(currencyCode);
-  const progressPercent = Math.min(100, Math.round((subtotalNum / freeShippingThreshold) * 100));
 
   return (
     <div
@@ -96,24 +99,6 @@ export default function CartDrawer() {
               <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
             </svg>
           </button>
-        </div>
-
-        {/* Free shipping bar */}
-        <div className="bg-[#F4EFE7] px-4 sm:px-6 py-3 border-b border-border/60">
-          <div className="flex justify-between items-center gap-3 text-xs font-medium text-muted mb-1.5">
-            <span>
-              {subtotalNum >= freeShippingThreshold
-                ? "🎉 You've unlocked Free Express Shipping!"
-                : `Add ${formatMoney(Math.ceil(freeShippingThreshold - subtotalNum), currencyCode)} more for Free Shipping`}
-            </span>
-            <span>{progressPercent}%</span>
-          </div>
-          <div className="w-full h-1.5 bg-[#E3D8CB] rounded-full overflow-hidden">
-            <div
-              className="h-full bg-[#845731] transition-all duration-300 rounded-full"
-              style={{ width: `${progressPercent}%` }}
-            />
-          </div>
         </div>
 
         {/* Cart items list */}

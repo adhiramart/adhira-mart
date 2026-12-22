@@ -2,6 +2,7 @@
 
 import React, { createContext, useContext, useState, useEffect, useCallback, useMemo } from "react";
 import { ShopifyCart } from "@/lib/cart";
+import { useOnPageRestore } from "@/modules/hooks/useOnPageRestore";
 
 interface CartContextType {
   cart: ShopifyCart | null;
@@ -19,6 +20,34 @@ const CartContext = createContext<CartContextType | undefined>(undefined);
 
 const CART_STORAGE_KEY = "adhira_shopify_cart_id";
 
+/**
+ * Loads the cart saved in this browser.
+ * Returns the cart, `null` if there is none / Shopify no longer has it
+ * (e.g. its checkout was completed), or `undefined` on a temporary error.
+ */
+async function loadStoredCart(): Promise<ShopifyCart | null | undefined> {
+  const savedCartId = localStorage.getItem(CART_STORAGE_KEY);
+  if (!savedCartId) return null;
+  try {
+    const res = await fetch("/api/cart", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "get", cartId: savedCartId }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (data.cart) return data.cart;
+    if (res.ok) {
+      // Only forget the cart when Shopify says it no longer exists —
+      // not on a temporary network/server error.
+      localStorage.removeItem(CART_STORAGE_KEY);
+      return null;
+    }
+    return undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 export function CartProvider({ children }: { children: React.ReactNode }) {
   const [cart, setCart] = useState<ShopifyCart | null>(null);
   const [isOpen, setIsOpen] = useState(false);
@@ -27,28 +56,18 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
   // Sync with stored cart on mount
   useEffect(() => {
-    const savedCartId = typeof window !== "undefined" ? localStorage.getItem(CART_STORAGE_KEY) : null;
-    if (savedCartId) {
-      fetch("/api/cart", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action: "get", cartId: savedCartId }),
-      })
-        .then(async (res) => {
-          const data = await res.json().catch(() => ({}));
-          if (data.cart) {
-            setCart(data.cart);
-          } else if (res.ok) {
-            // Only forget the cart when Shopify says it no longer exists —
-            // not on a temporary network/server error.
-            localStorage.removeItem(CART_STORAGE_KEY);
-          }
-        })
-        .catch(() => {
-          // Ignore background fetch error
-        });
-    }
+    loadStoredCart().then((storedCart) => {
+      if (storedCart) setCart(storedCart);
+    });
   }, []);
+
+  // Back from Shopify checkout: the restored page shows the cart as it was when the
+  // user left. Re-check it, since it may have been bought (and emptied) meanwhile.
+  useOnPageRestore(() => {
+    loadStoredCart().then((storedCart) => {
+      if (storedCart !== undefined) setCart(storedCart);
+    });
+  });
 
   const openCart = useCallback(() => {
     setError(null);
