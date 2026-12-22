@@ -213,7 +213,7 @@ export default async function HomePage() {
             <div className="relative">
               <div className="relative w-full aspect-[4/3.2] rounded-2xl sm:rounded-3xl overflow-hidden bg-[#EDE5DB] shadow-[0_14px_34px_rgba(44,32,20,0.08)]">
                 <Image
-                  src="/assets/home/home-decor.jpg"
+                  src="/assets/home/home-decor.webp"
                   alt="Warm earth-conscious home interior"
                   fill
                   className="object-cover"
@@ -285,7 +285,7 @@ export default async function HomePage() {
       {/* Philosophy Quote Banner */}
       <section className="relative w-full h-[240px] sm:h-[340px] bg-[#3E2C1E] overflow-hidden flex items-center justify-center">
         <Image
-          src="/assets/home/hero-lifestyle.jpg"
+          src="/assets/home/hero-lifestyle.webp"
           alt="Handcrafted ceramic workshop"
           fill
           className="object-cover opacity-35"

@@ -39,10 +39,10 @@ export default function Footer() {
               aria-label="Adhira Mart Home"
             >
               <Image
-                src="/adhir-mart-logo.png"
+                src="/adhira-mart-logo.webp"
                 alt="Adhira Mart"
-                width={2048}
-                height={2048}
+                width={256}
+                height={256}
                 className="h-16 sm:h-20 w-auto object-contain rounded-2xl bg-[#FBFAF6] p-1.5 shadow-xs transition-transform duration-200 group-hover:scale-[1.03]"
               />
             </Link>

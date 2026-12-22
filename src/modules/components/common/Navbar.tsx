@@ -8,6 +8,12 @@ import { useCart } from "@/modules/context/CartContext";
 import { useBodyScrollLock } from "@/modules/hooks/useBodyScrollLock";
 import { useOnPageRestore } from "@/modules/hooks/useOnPageRestore";
 import { hasSignedInFlag } from "@/lib/auth-flag";
+import {
+  clearCustomerProfile,
+  getInitials,
+  getProfileName,
+  useCustomerProfile,
+} from "@/modules/hooks/useCustomerProfile";
 import SignInRedirectSkeleton from "./SignInRedirectSkeleton";
 import type { ShopifyCollection } from "@/lib/products";
 
@@ -49,8 +55,18 @@ export default function Navbar({ initialCollections = [] }: NavbarProps) {
   const [fetchedCollections, setFetchedCollections] = useState<ShopifyCollection[]>([]);
   const [isHeaderHidden, setIsHeaderHidden] = useState(false);
   const [isRedirectingToSignIn, setIsRedirectingToSignIn] = useState(false);
+  const [isAccountMenuOpen, setIsAccountMenuOpen] = useState(false);
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
 
   const allMenuRef = useRef<HTMLDivElement>(null);
+  const accountMenuRef = useRef<HTMLDivElement>(null);
+  const accountCloseTimer = useRef<number | undefined>(undefined);
+  const accountPointerType = useRef<string>("mouse");
+  const accountMenuOpenAtPress = useRef(false);
+
+  const { isSignedIn, profile } = useCustomerProfile();
+  const initials = getInitials(profile);
+  const profileName = getProfileName(profile);
 
   // Fetch dynamic category collections from API only if not pre-provided by layout
   useEffect(() => {
@@ -112,11 +128,15 @@ export default function Navbar({ initialCollections = [] }: NavbarProps) {
       if (allMenuRef.current && !allMenuRef.current.contains(target)) {
         setIsAllMenuOpen(false);
       }
+      if (accountMenuRef.current && !accountMenuRef.current.contains(target)) {
+        setIsAccountMenuOpen(false);
+      }
     }
 
     function handleKeyDown(event: KeyboardEvent) {
       if (event.key === "Escape") {
         setIsAllMenuOpen(false);
+        setIsAccountMenuOpen(false);
         setIsMobileMenuOpen(false);
       }
     }
@@ -148,8 +168,9 @@ export default function Navbar({ initialCollections = [] }: NavbarProps) {
         setIsHeaderHidden(false);
       } else if (delta > 6) {
         setIsHeaderHidden(true);
-        // Close the open dropdown as the header slides out of view
+        // Close the open dropdowns as the header slides out of view
         setIsAllMenuOpen(false);
+        setIsAccountMenuOpen(false);
       } else if (delta < -6) {
         setIsHeaderHidden(false);
       }
@@ -182,6 +203,7 @@ export default function Navbar({ initialCollections = [] }: NavbarProps) {
   const handleAccountClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
     setIsMobileMenuOpen(false);
     if (hasSignedInFlag()) return;
+    clearCustomerProfile(); // never show a previous customer's name after the next sign-in
     // Let modified clicks (new tab / window) behave normally
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
     e.preventDefault();
@@ -194,7 +216,40 @@ export default function Navbar({ initialCollections = [] }: NavbarProps) {
 
   // If the user comes back with the browser Back button, the page may be restored
   // from the back/forward cache with the skeleton still showing: hide it again.
-  useOnPageRestore(() => setIsRedirectingToSignIn(false));
+  useOnPageRestore(() => {
+    setIsRedirectingToSignIn(false);
+    setIsLoggingOut(false);
+    setIsAccountMenuOpen(false);
+  });
+
+  // ---- Signed-in account menu: opens on hover (mouse), tap (touch) or keyboard focus ----
+  const openAccountMenu = () => {
+    window.clearTimeout(accountCloseTimer.current);
+    setIsAccountMenuOpen(true);
+  };
+
+  const closeAccountMenuSoon = () => {
+    window.clearTimeout(accountCloseTimer.current);
+    accountCloseTimer.current = window.setTimeout(() => setIsAccountMenuOpen(false), 150);
+  };
+
+  useEffect(() => () => window.clearTimeout(accountCloseTimer.current), []);
+
+  const handleAvatarClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    // Touch screens have no hover: the first tap opens the menu, a second tap opens the account page
+    if (accountPointerType.current !== "mouse" && !accountMenuOpenAtPress.current) {
+      e.preventDefault();
+      openAccountMenu();
+      return;
+    }
+    setIsAccountMenuOpen(false);
+  };
+
+  const handleLogout = () => {
+    // The API route signs out of Shopify too and then returns to the home page
+    clearCustomerProfile();
+    setIsLoggingOut(true);
+  };
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -269,10 +324,10 @@ export default function Navbar({ initialCollections = [] }: NavbarProps) {
               aria-label="Adhira Mart Home"
             >
               <Image
-                src="/adhir-mart-logo.png"
+                src="/adhira-mart-logo.webp"
                 alt="Adhira Mart"
-                width={2048}
-                height={2048}
+                width={256}
+                height={256}
                 priority
                 className="h-10 sm:h-11 w-auto object-contain rounded-lg transition-transform duration-200 group-hover:scale-[1.03]"
               />
@@ -342,31 +397,143 @@ export default function Navbar({ initialCollections = [] }: NavbarProps) {
 
           {/* Right: Sign In & Cart */}
           <div className="flex items-center gap-1.5 sm:gap-3.5 shrink-0">
-            {/* Account / Sign In */}
-            <Link
-              href="/account"
-              prefetch={false}
-              onClick={handleAccountClick}
-              aria-label="Sign in or view your account"
-              className="h-10 min-w-10 px-2 flex items-center justify-center gap-1.5 rounded-full text-[#2E251F] hover:text-[#845731] hover:bg-[#F3EDE5] text-sm font-medium transition-colors"
-            >
-              <svg
-                className="w-5 h-5 shrink-0"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-                strokeWidth="1.8"
-                aria-hidden="true"
+            {/* Account: initials + menu when signed in, "Sign In" otherwise */}
+            {isSignedIn ? (
+              <div
+                ref={accountMenuRef}
+                className="relative"
+                onPointerEnter={(e) => {
+                  if (e.pointerType === "mouse") openAccountMenu();
+                }}
+                onPointerLeave={(e) => {
+                  if (e.pointerType === "mouse") closeAccountMenuSoon();
+                }}
+                onFocus={(e) => {
+                  // Keyboard users (Tab) get the menu; a tap or click focuses the link too, but that
+                  // case is handled by hover / handleAvatarClick
+                  if (e.target.matches(":focus-visible")) openAccountMenu();
+                }}
+                onBlur={(e) => {
+                  if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setIsAccountMenuOpen(false);
+                }}
               >
-                <circle cx="12" cy="8" r="3.5" />
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  d="M5.5 19.5a6.5 6.5 0 0113 0"
-                />
-              </svg>
-              <span className="hidden sm:inline whitespace-nowrap">Sign In</span>
-            </Link>
+                <Link
+                  href="/account"
+                  prefetch={false}
+                  onPointerDown={(e) => {
+                    accountPointerType.current = e.pointerType;
+                    accountMenuOpenAtPress.current = isAccountMenuOpen;
+                  }}
+                  onClick={handleAvatarClick}
+                  aria-haspopup="menu"
+                  aria-expanded={isAccountMenuOpen}
+                  aria-label={profileName ? `Your account: ${profileName}` : "Your account"}
+                  className={`h-10 pl-1 pr-1.5 sm:pr-2 flex items-center gap-1 rounded-full text-[#2E251F] transition-colors ${
+                    isAccountMenuOpen ? "bg-[#F3EDE5]" : "hover:bg-[#F3EDE5]"
+                  }`}
+                >
+                  <AccountAvatar initials={initials} />
+                  <svg
+                    className={`w-3.5 h-3.5 text-[#6B5B4E] transition-transform duration-200 ${
+                      isAccountMenuOpen ? "rotate-180" : ""
+                    }`}
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                    strokeWidth="2.5"
+                    aria-hidden="true"
+                  >
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
+                  </svg>
+                </Link>
+
+                {isAccountMenuOpen && (
+                  // pt-2 keeps a hover "bridge" between the avatar and the card
+                  <div className="absolute right-0 top-full z-50 pt-2 w-60 sm:w-64">
+                    <div
+                      role="menu"
+                      aria-label="Account"
+                      className="bg-white border border-[#E6DDD2] rounded-2xl shadow-[0_12px_32px_rgba(44,32,20,0.14)] p-1.5 animate-fade-in"
+                    >
+                      {(profileName || profile?.email) && (
+                        <div className="flex items-center gap-3 px-3 py-2.5 mb-1 border-b border-[#F0E8DE]">
+                          <AccountAvatar initials={initials} size="lg" />
+                          <div className="min-w-0">
+                            {profileName && (
+                              <p className="text-sm font-semibold text-[#2E251F] truncate">{profileName}</p>
+                            )}
+                            {profile?.email && profile.email !== profileName && (
+                              <p className="text-xs text-[#8A7B6E] truncate">{profile.email}</p>
+                            )}
+                          </div>
+                        </div>
+                      )}
+
+                      <Link
+                        href="/account"
+                        prefetch={false}
+                        role="menuitem"
+                        onClick={() => setIsAccountMenuOpen(false)}
+                        className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium text-[#2E251F] hover:bg-[#F7F2EC] transition-colors"
+                      >
+                        <svg className="w-4 h-4 text-[#845731]" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="1.8" aria-hidden="true">
+                          <circle cx="12" cy="8" r="3.5" />
+                          <path strokeLinecap="round" strokeLinejoin="round" d="M5.5 19.5a6.5 6.5 0 0113 0" />
+                        </svg>
+                        My Account
+                      </Link>
+
+                      {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- API route that redirects to Shopify's sign-out page: needs a full page load, not client routing */}
+                      <a
+                        href="/api/auth/logout"
+                        role="menuitem"
+                        onClick={handleLogout}
+                        aria-disabled={isLoggingOut || undefined}
+                        className="group/logout flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium text-[#B4472A] hover:bg-[#FBEFEA] transition-colors"
+                      >
+                        <LogoutIcon className="w-4 h-4" />
+                        <span>{isLoggingOut ? "Logging out..." : "Log out"}</span>
+                        <svg
+                          className="w-3.5 h-3.5 ml-auto opacity-0 -translate-x-1 group-hover/logout:opacity-100 group-hover/logout:translate-x-0 group-focus-visible/logout:opacity-100 group-focus-visible/logout:translate-x-0 transition-all"
+                          fill="none"
+                          stroke="currentColor"
+                          viewBox="0 0 24 24"
+                          strokeWidth="2.5"
+                          aria-hidden="true"
+                        >
+                          <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
+                        </svg>
+                      </a>
+                    </div>
+                  </div>
+                )}
+              </div>
+            ) : (
+              <Link
+                href="/account"
+                prefetch={false}
+                onClick={handleAccountClick}
+                aria-label="Sign in or view your account"
+                className="h-10 min-w-10 px-2 flex items-center justify-center gap-1.5 rounded-full text-[#2E251F] hover:text-[#845731] hover:bg-[#F3EDE5] text-sm font-medium transition-colors"
+              >
+                <svg
+                  className="w-5 h-5 shrink-0"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                  strokeWidth="1.8"
+                  aria-hidden="true"
+                >
+                  <circle cx="12" cy="8" r="3.5" />
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    d="M5.5 19.5a6.5 6.5 0 0113 0"
+                  />
+                </svg>
+                <span className="hidden sm:inline whitespace-nowrap">Sign In</span>
+              </Link>
+            )}
 
             {/* Cart Button */}
             <Link
@@ -566,10 +733,10 @@ export default function Navbar({ initialCollections = [] }: NavbarProps) {
                 className="flex items-center shrink-0"
               >
                 <Image
-                  src="/adhir-mart-logo.png"
+                  src="/adhira-mart-logo.webp"
                   alt="Adhira Mart"
-                  width={2048}
-                  height={2048}
+                  width={256}
+                  height={256}
                   className="h-10 w-auto object-contain rounded-lg"
                 />
               </Link>
@@ -632,14 +799,45 @@ export default function Navbar({ initialCollections = [] }: NavbarProps) {
                 )}
               </Link>
 
-              <Link
-                href="/account"
-                prefetch={false}
-                onClick={handleAccountClick}
-                className="flex items-center justify-center py-3 px-4 rounded-full bg-[#845731] text-white font-medium text-sm"
-              >
-                Sign In / My Account
-              </Link>
+              {isSignedIn ? (
+                <>
+                  <Link
+                    href="/account"
+                    prefetch={false}
+                    onClick={() => setIsMobileMenuOpen(false)}
+                    className="flex items-center gap-3 py-2.5 px-3 rounded-2xl bg-white border border-[#E6DDD2] text-[#2E251F]"
+                  >
+                    <AccountAvatar initials={initials} size="lg" />
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-sm font-semibold truncate">{profileName || "My Account"}</span>
+                      <span className="block text-xs text-[#8A7B6E] truncate">
+                        {profile?.email && profile.email !== profileName ? profile.email : "View orders & profile"}
+                      </span>
+                    </span>
+                    <svg className="w-4 h-4 text-[#8A7B6E] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="2.5" aria-hidden="true">
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
+                    </svg>
+                  </Link>
+                  {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- API route that redirects to Shopify's sign-out page: needs a full page load, not client routing */}
+                  <a
+                    href="/api/auth/logout"
+                    onClick={handleLogout}
+                    className="flex items-center justify-center gap-2 py-3 px-4 rounded-full bg-white border border-[#E6CFC5] text-[#B4472A] font-medium text-sm"
+                  >
+                    <LogoutIcon className="w-4 h-4" />
+                    {isLoggingOut ? "Logging out..." : "Log out"}
+                  </a>
+                </>
+              ) : (
+                <Link
+                  href="/account"
+                  prefetch={false}
+                  onClick={handleAccountClick}
+                  className="flex items-center justify-center py-3 px-4 rounded-full bg-[#845731] text-white font-medium text-sm"
+                >
+                  Sign In / My Account
+                </Link>
+              )}
             </div>
           </div>
         </div>
@@ -647,5 +845,32 @@ export default function Navbar({ initialCollections = [] }: NavbarProps) {
 
       {isRedirectingToSignIn && <SignInRedirectSkeleton />}
     </>
+  );
+}
+
+/** Round brown badge with the customer's initials (person icon until the name loads). */
+function AccountAvatar({ initials, size = "md" }: { initials: string; size?: "md" | "lg" }) {
+  const box = size === "lg" ? "w-10 h-10 text-sm" : "w-8 h-8 text-xs";
+  return (
+    <span
+      className={`${box} shrink-0 rounded-full bg-[#845731] text-white font-bold tracking-wide flex items-center justify-center select-none`}
+      aria-hidden="true"
+    >
+      {initials || (
+        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="2">
+          <circle cx="12" cy="8" r="3.5" />
+          <path strokeLinecap="round" strokeLinejoin="round" d="M5.5 19.5a6.5 6.5 0 0113 0" />
+        </svg>
+      )}
+    </span>
+  );
+}
+
+function LogoutIcon({ className = "w-4 h-4" }: { className?: string }) {
+  return (
+    <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="1.9" aria-hidden="true">
+      <path strokeLinecap="round" strokeLinejoin="round" d="M15 4.5h2.5A1.5 1.5 0 0119 6v12a1.5 1.5 0 01-1.5 1.5H15" />
+      <path strokeLinecap="round" strokeLinejoin="round" d="M10 16l-4-4 4-4M6 12h9" />
+    </svg>
   );
 }

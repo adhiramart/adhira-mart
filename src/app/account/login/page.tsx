@@ -49,10 +49,10 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
           {/* Header */}
           <div className="text-center mb-8">
             <Image
-              src="/adhir-mart-logo.png"
+              src="/adhira-mart-logo.webp"
               alt="Adhira Mart"
-              width={2048}
-              height={2048}
+              width={256}
+              height={256}
               className="h-16 w-auto object-contain rounded-2xl mx-auto mb-4"
             />
             <span className="inline-block text-[11px] font-bold uppercase tracking-[0.2em] text-taupe px-3 py-1 rounded-full bg-ivory mb-3">

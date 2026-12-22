@@ -219,6 +219,20 @@ export async function getCustomerSession() {
 
 // ---------------- GraphQL Queries ---------------- //
 
+/** Just enough to greet the customer in the header (name / initials + email). */
+export const CUSTOMER_PROFILE_QUERY = `
+  query CustomerProfile {
+    customer {
+      firstName
+      lastName
+      displayName
+      emailAddress {
+        emailAddress
+      }
+    }
+  }
+`;
+
 export const CUSTOMER_DETAILS_QUERY = `
   query CustomerDetails {
     customer {

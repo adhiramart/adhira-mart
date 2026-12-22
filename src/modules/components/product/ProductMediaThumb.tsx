@@ -1,33 +1,51 @@
-import React from "react";
+"use client";
+
+import React, { useState } from "react";
 import Image from "next/image";
-import { getItemThumbnail, type GalleryItem } from "./productMedia";
+import type { GalleryItem } from "./productMedia";
 
 interface ProductMediaThumbProps {
   item: GalleryItem;
-  alt: string;
   sizes: string;
   imageClassName?: string;
   /** "sm" for the small lightbox strip, "md" for the desktop strip */
   badgeSize?: "sm" | "md";
 }
 
-/** Thumbnail for a gallery item; videos get their cover image plus a play badge. */
+/**
+ * Thumbnail for a gallery item; videos get their cover image plus a play badge.
+ * Decorative only (alt=""), because the surrounding button carries the accessible label.
+ */
 export default function ProductMediaThumb({
   item,
-  alt,
   sizes,
   imageClassName = "object-contain",
   badgeSize = "md",
 }: ProductMediaThumbProps) {
-  const src = getItemThumbnail(item);
   const isVideo = item.kind !== "image";
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
+
+  // Resized by Shopify's CDN through the site-wide image loader (src/lib/image-loader.ts)
+  const src = item.kind === "image" ? item.url : item.poster;
+  const showImage = src && failedSrc !== src;
 
   return (
     <>
-      {src ? (
-        <Image src={src} alt={alt} fill className={imageClassName} sizes={sizes} />
+      {showImage ? (
+        <Image
+          src={src}
+          alt=""
+          fill
+          className={imageClassName}
+          sizes={sizes}
+          onError={() => setFailedSrc(src)}
+        />
       ) : (
-        <span className="absolute inset-0 bg-[#14100D]" aria-hidden="true" />
+        // No cover image (or it failed to load): a dark tile instead of a broken-image icon
+        <span
+          className={`absolute inset-0 rounded-[inherit] ${isVideo ? "bg-[#2E251F]" : "bg-[#F3EDE5]"}`}
+          aria-hidden="true"
+        />
       )}
 
       {isVideo && (

@@ -94,7 +94,7 @@ export default function OurStoryPage() {
           <div className="relative">
             <div className="relative w-full aspect-[4/3.2] rounded-2xl sm:rounded-3xl overflow-hidden bg-[#EDE5DB] shadow-[0_14px_34px_rgba(44,32,20,0.08)]">
               <Image
-                src="/assets/home/home-decor.jpg"
+                src="/assets/home/home-decor.webp"
                 alt="Curated artisan home decor sanctuary"
                 fill
                 priority
@@ -177,7 +177,7 @@ export default function OurStoryPage() {
 
           <div className="relative w-full aspect-[4/3] rounded-2xl overflow-hidden bg-[#EDE5DB]">
             <Image
-              src="/assets/home/hero-lifestyle.jpg"
+              src="/assets/home/hero-lifestyle.webp"
               alt="Thoughtful living with AdhiraMart"
               fill
               className="object-cover"

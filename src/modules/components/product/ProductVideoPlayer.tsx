@@ -2,6 +2,10 @@
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import type { GalleryExternalVideoItem, GalleryVideoItem } from "./productMedia";
+import { shopifyImageUrl } from "@/lib/image-loader";
+
+/** Cover image width: sharp in the largest player (lightbox, ~850px) without the full-size file. */
+const POSTER_WIDTH = 1000;
 
 /** Fired when any product video starts, so every other one pauses (only one plays at a time). */
 const PLAY_EVENT = "adhira:product-video-play";
@@ -241,7 +245,7 @@ export default function ProductVideoPlayer({
       <video
         ref={videoRef}
         className="absolute inset-0 w-full h-full object-contain"
-        poster={video.poster ?? undefined}
+        poster={video.poster ? shopifyImageUrl(video.poster, POSTER_WIDTH) : undefined}
         playsInline
         muted
         preload={isActive ? "metadata" : "none"}

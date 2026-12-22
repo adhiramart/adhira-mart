@@ -256,7 +256,7 @@ export default function ContactPage() {
           <div className="relative">
             <div className="relative w-full aspect-[4/3.2] rounded-2xl sm:rounded-3xl overflow-hidden bg-[#EDE5DB] shadow-[0_14px_34px_rgba(44,32,20,0.08)]">
               <Image
-                src="/assets/home/home-decor-hero.jpg"
+                src="/assets/home/home-decor-hero.webp"
                 alt="Warm, handcrafted home decor from AdhiraMart"
                 fill
                 priority
@@ -385,7 +385,7 @@ export default function ContactPage() {
       {/* Philosophy Quote Banner (same style as the home page) */}
       <section className="relative w-full h-[220px] sm:h-[300px] bg-[#3E2C1E] overflow-hidden flex items-center justify-center">
         <Image
-          src="/assets/home/home-decor-banner.jpg"
+          src="/assets/home/home-decor-banner.webp"
           alt=""
           fill
           className="object-cover opacity-35"

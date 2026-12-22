@@ -21,7 +21,6 @@ export default function ProductGalleryDesktop({
 }: ProductGalleryDesktopProps) {
   const [userHeroIndex, setUserHeroIndex] = useState<number | null>(null);
   const [prevPropIndex, setPrevPropIndex] = useState(selectedImageIndex);
-  const [isWishlisted, setIsWishlisted] = useState(false);
 
   // If parent changed selectedImageIndex (e.g. from variant selection), reset user override
   if (prevPropIndex !== selectedImageIndex) {
@@ -66,7 +65,6 @@ export default function ProductGalleryDesktop({
                 <div className="relative w-full h-full p-2">
                   <ProductMediaThumb
                     item={item}
-                    alt={item.alt || `${productTitle} thumbnail ${idx + 1}`}
                     sizes="96px"
                     imageClassName="object-contain p-1 transition-transform duration-200 group-hover:scale-105"
                   />
@@ -80,33 +78,6 @@ export default function ProductGalleryDesktop({
       {/* Right Column: Large Featured Main Image Card */}
       <div className="flex-1 min-w-0">
         <div className="relative w-full aspect-square max-h-[560px] rounded-3xl border border-[#EAE1D6] bg-white overflow-hidden group shadow-xs">
-          {/* Wishlist Heart Icon Button (matches reference image 1 & 2) */}
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              setIsWishlisted(!isWishlisted);
-            }}
-            aria-label={isWishlisted ? "Remove from wishlist" : "Add to wishlist"}
-            className={`absolute top-4 right-4 z-20 w-11 h-11 rounded-full bg-white shadow-md border border-gray-200 flex items-center justify-center transition-all hover:scale-110 focus:outline-none ${
-              isWishlisted ? "text-rose-500 fill-rose-500" : "text-gray-700 hover:text-rose-500"
-            }`}
-          >
-            <svg
-              className="w-5 h-5"
-              fill={isWishlisted ? "currentColor" : "none"}
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-              strokeWidth="2"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z"
-              />
-            </svg>
-          </button>
-
           {/* Videos play right here in the card */}
           {heroItem.kind === "video" ? (
             <ProductVideoPlayer key={heroItem.id} video={heroItem} productTitle={productTitle} />

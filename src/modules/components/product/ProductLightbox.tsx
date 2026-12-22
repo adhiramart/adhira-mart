@@ -248,7 +248,6 @@ export default function ProductLightbox({
               >
                 <ProductMediaThumb
                   item={item}
-                  alt={item.alt || `Thumbnail ${idx + 1}`}
                   sizes="64px"
                   imageClassName="object-cover"
                   badgeSize="sm"
