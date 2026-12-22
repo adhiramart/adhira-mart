@@ -6,6 +6,7 @@ import {
   ShopifyProductVariant,
 } from "@/lib/products";
 import { useCart } from "@/modules/context/CartContext";
+import { formatMoney } from "@/modules/utils/money";
 
 interface ProductInfoSectionProps {
   product: ShopifyProductDetail;
@@ -42,9 +43,9 @@ export default function ProductInfoSection({
 }: ProductInfoSectionProps) {
   const { addToCart, isLoading } = useCart();
   const [quantity, setQuantity] = useState(1);
-  const [feedback, setFeedback] = useState<string | null>(null);
+  const [feedback, setFeedback] = useState<{ type: "success" | "error"; message: string } | null>(null);
   const [pincode, setPincode] = useState("");
-  const [deliveryStatus, setDeliveryStatus] = useState<string | null>(null);
+  const [deliveryStatus, setDeliveryStatus] = useState<{ ok: boolean; message: string } | null>(null);
   const [copied, setCopied] = useState(false);
   const [isBuyingNow, setIsBuyingNow] = useState(false);
   const [activeTab, setActiveTab] = useState<"details" | "reviews" | "faqs">("details");
@@ -56,7 +57,7 @@ export default function ProductInfoSection({
 
   const currentPrice = parseFloat(priceObj.amount);
   const compareAtPrice = compareAtPriceObj ? parseFloat(compareAtPriceObj.amount) : 0;
-  const currency = priceObj.currencyCode === "INR" ? "₹" : priceObj.currencyCode === "USD" ? "$" : priceObj.currencyCode;
+  const currencyCode = priceObj.currencyCode;
 
   // Calculate discount percentage
   const discountPercent =
@@ -107,10 +108,12 @@ export default function ProductInfoSection({
     if (!selectedVariant || !isAvailable) return;
     setFeedback(null);
     const success = await addToCart(selectedVariant.id, quantity);
-    if (success) {
-      setFeedback("Added to cart successfully!");
-      setTimeout(() => setFeedback(null), 3000);
-    }
+    setFeedback(
+      success
+        ? { type: "success", message: "Added to cart successfully!" }
+        : { type: "error", message: "Couldn't add this item to your cart. Please try again." }
+    );
+    setTimeout(() => setFeedback(null), 3000);
   };
 
   // Instant Buy Now handler
@@ -137,7 +140,7 @@ export default function ProductInfoSection({
       }
     } catch (err) {
       console.error("Buy Now checkout error:", err);
-      setFeedback("Checkout is taking longer than expected. Please try again.");
+      setFeedback({ type: "error", message: "Checkout is taking longer than expected. Please try again." });
       setIsBuyingNow(false);
     } finally {
       clearTimeout(timeoutId);
@@ -147,19 +150,34 @@ export default function ProductInfoSection({
   // Pincode delivery estimation
   const handlePincodeCheck = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!pincode.trim() || pincode.trim().length < 5) {
-      setDeliveryStatus("Please enter a valid 6-digit postal code.");
+    if (!/^\d{6}$/.test(pincode.trim())) {
+      setDeliveryStatus({ ok: false, message: "Please enter a valid 6-digit postal code." });
       return;
     }
-    setDeliveryStatus("Standard Delivery: Estimated 3–5 business days • Free Delivery eligible");
+    setDeliveryStatus({
+      ok: true,
+      message: "Standard Delivery: Estimated 3–5 business days • Free Delivery eligible",
+    });
   };
 
-  // Share handler
-  const handleShare = () => {
-    if (typeof window !== "undefined") {
-      navigator.clipboard.writeText(window.location.href);
+  // Share handler: native share sheet on phones, copy link elsewhere
+  const handleShare = async () => {
+    const url = window.location.href;
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: product.title, url });
+        return;
+      } catch (err) {
+        // User dismissed the share sheet: nothing else to do
+        if (err instanceof DOMException && err.name === "AbortError") return;
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(url);
       setCopied(true);
       setTimeout(() => setCopied(false), 2500);
+    } catch {
+      // Clipboard is unavailable (e.g. non-HTTPS); fail quietly
     }
   };
 
@@ -174,7 +192,7 @@ export default function ProductInfoSection({
           type="button"
           onClick={handleShare}
           aria-label="Share this product"
-          className="p-2.5 rounded-full border border-black/10 hover:bg-secondary text-primary transition-colors shrink-0 relative"
+          className="min-w-11 h-11 px-2.5 flex items-center justify-center rounded-full border border-black/10 hover:bg-secondary text-primary transition-colors shrink-0 relative"
           title="Share product link"
         >
           {copied ? (
@@ -220,16 +238,14 @@ export default function ProductInfoSection({
       </div>
 
       {/* Price & Discount Display */}
-      <div className="flex items-baseline gap-3.5 pb-2">
+      <div className="flex items-baseline flex-wrap gap-x-3.5 gap-y-1 pb-2">
         <span className="text-3xl sm:text-4xl font-black text-primary tracking-tight">
-          {currency}
-          {currentPrice.toLocaleString()}
+          {formatMoney(currentPrice, currencyCode)}
         </span>
 
         {compareAtPrice > currentPrice && (
           <span className="text-xl sm:text-2xl font-bold text-gray-400 line-through">
-            {currency}
-            {compareAtPrice.toLocaleString()}
+            {formatMoney(compareAtPrice, compareAtPriceObj?.currencyCode || currencyCode)}
           </span>
         )}
 
@@ -283,7 +299,7 @@ export default function ProductInfoSection({
                           type="button"
                           onClick={() => handleOptionChange(option.name, val)}
                           aria-label={`Select color ${val}`}
-                          className={`relative w-9 h-9 rounded-full transition-transform flex items-center justify-center ${
+                          className={`relative w-10 h-10 rounded-full border border-black/10 transition-transform flex items-center justify-center ${
                             isSelected
                               ? "ring-2 ring-primary ring-offset-2 scale-110 shadow-sm"
                               : "hover:scale-105 opacity-90 hover:opacity-100"
@@ -321,7 +337,7 @@ export default function ProductInfoSection({
                           key={val}
                           type="button"
                           onClick={() => handleOptionChange(option.name, val)}
-                          className={`px-6 py-2.5 rounded-full text-xs sm:text-sm font-bold transition-all ${
+                          className={`min-h-11 px-5 sm:px-6 py-2.5 rounded-full text-xs sm:text-sm font-bold transition-all ${
                             isSelected
                               ? "bg-[#845731] text-white shadow-sm scale-[1.02]"
                               : "bg-[#EDE5DB] text-[#5C5046] hover:bg-[#E3D8CB]"
@@ -344,12 +360,12 @@ export default function ProductInfoSection({
       <div className="space-y-3">
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-2">
           {/* Quantity Pill Selector */}
-          <div className="flex items-center justify-between bg-[#EDE5DB] rounded-full px-5 py-3.5 sm:w-40 shrink-0">
+          <div className="flex items-center justify-between bg-[#EDE5DB] rounded-full px-2 py-1.5 sm:w-40 shrink-0">
             <button
               type="button"
               onClick={() => setQuantity((q) => Math.max(1, q - 1))}
               disabled={quantity <= 1 || !isAvailable}
-              className="text-primary hover:text-muted disabled:opacity-40 text-lg font-bold p-1 select-none"
+              className="w-11 h-11 flex items-center justify-center rounded-full text-primary hover:text-muted disabled:opacity-40 text-lg font-bold select-none"
               aria-label="Decrease quantity"
             >
               −
@@ -361,7 +377,7 @@ export default function ProductInfoSection({
               type="button"
               onClick={() => setQuantity((q) => Math.min(10, q + 1))}
               disabled={quantity >= 10 || !isAvailable}
-              className="text-primary hover:text-muted disabled:opacity-40 text-lg font-bold p-1 select-none"
+              className="w-11 h-11 flex items-center justify-center rounded-full text-primary hover:text-muted disabled:opacity-40 text-lg font-bold select-none"
               aria-label="Increase quantity"
             >
               +
@@ -419,11 +435,25 @@ export default function ProductInfoSection({
 
         {/* Feedback message */}
         {feedback && (
-          <div className="p-3 bg-emerald-50 text-emerald-800 rounded-xl text-xs font-semibold flex items-center gap-2 animate-in fade-in">
-            <svg className="w-4 h-4 text-emerald-600 shrink-0" fill="currentColor" viewBox="0 0 20 20">
-              <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
-            </svg>
-            <span>{feedback}</span>
+          <div
+            role="status"
+            className={`p-3 rounded-xl text-xs font-semibold flex items-center gap-2 animate-slide-up ${
+              feedback.type === "success"
+                ? "bg-emerald-50 text-emerald-800"
+                : "bg-rose-50 text-rose-700"
+            }`}
+          >
+            {feedback.type === "success" ? (
+              <svg className="w-4 h-4 text-emerald-600 shrink-0" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
+                <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+              </svg>
+            ) : (
+              <svg className="w-4 h-4 text-rose-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="2" aria-hidden="true">
+                <circle cx="12" cy="12" r="10" />
+                <path strokeLinecap="round" d="M12 8v4m0 4h.01" />
+              </svg>
+            )}
+            <span>{feedback.message}</span>
           </div>
         )}
       </div>
@@ -441,11 +471,15 @@ export default function ProductInfoSection({
         <form onSubmit={handlePincodeCheck} className="flex gap-2">
           <input
             type="text"
+            inputMode="numeric"
+            autoComplete="postal-code"
+            enterKeyHint="go"
             value={pincode}
-            onChange={(e) => setPincode(e.target.value)}
+            onChange={(e) => setPincode(e.target.value.replace(/\D/g, "").slice(0, 6))}
             placeholder="Enter Postal / Pincode"
             maxLength={6}
-            className="flex-1 bg-[#FAF7F2] border border-[#EAE1D6] rounded-xl px-4 py-2.5 text-base sm:text-sm text-primary placeholder:text-muted outline-none focus:border-[#845731] transition-colors"
+            aria-label="Postal code"
+            className="flex-1 min-w-0 bg-[#FAF7F2] border border-[#EAE1D6] rounded-xl px-4 py-2.5 text-base sm:text-sm text-primary placeholder:text-muted outline-none focus:border-[#845731] transition-colors"
           />
           <button
             type="submit"
@@ -456,14 +490,18 @@ export default function ProductInfoSection({
         </form>
 
         {deliveryStatus && (
-          <p className="text-xs font-semibold text-emerald-700 bg-emerald-50 p-2.5 rounded-lg">
-            {deliveryStatus}
+          <p
+            className={`text-xs font-semibold p-2.5 rounded-lg ${
+              deliveryStatus.ok ? "text-emerald-700 bg-emerald-50" : "text-rose-700 bg-rose-50"
+            }`}
+          >
+            {deliveryStatus.message}
           </p>
         )}
       </div>
 
       {/* Trust Badges */}
-      <div className="grid grid-cols-3 gap-3 py-2 text-center">
+      <div className="grid grid-cols-3 gap-2 sm:gap-3 py-2 text-center">
         <div className="p-3 bg-white border border-[#EAE1D6] rounded-xl flex flex-col items-center">
           <span className="text-lg">✨</span>
           <span className="text-[11px] font-bold text-primary mt-1">100% Authentic</span>
@@ -483,11 +521,11 @@ export default function ProductInfoSection({
 
       {/* Editorial Content Tabs (Reference 1 style) */}
       <div className="mt-6 border-t border-border pt-6">
-        <div className="flex items-center justify-around border-b border-border text-center text-sm sm:text-base font-bold">
+        <div className="flex items-center justify-around gap-4 border-b border-border text-center text-sm sm:text-base font-bold overflow-x-auto no-scrollbar">
           <button
             type="button"
             onClick={() => setActiveTab("details")}
-            className={`pb-4 transition-all relative ${
+            className={`pb-4 pt-1 whitespace-nowrap transition-all relative ${
               activeTab === "details"
                 ? "text-primary after:absolute after:bottom-0 after:left-0 after:right-0 after:h-0.5 after:bg-primary"
                 : "text-muted hover:text-primary"
@@ -499,7 +537,7 @@ export default function ProductInfoSection({
           <button
             type="button"
             onClick={() => setActiveTab("reviews")}
-            className={`pb-4 transition-all relative ${
+            className={`pb-4 pt-1 whitespace-nowrap transition-all relative ${
               activeTab === "reviews"
                 ? "text-primary after:absolute after:bottom-0 after:left-0 after:right-0 after:h-0.5 after:bg-primary"
                 : "text-muted hover:text-primary"
@@ -511,7 +549,7 @@ export default function ProductInfoSection({
           <button
             type="button"
             onClick={() => setActiveTab("faqs")}
-            className={`pb-4 transition-all relative ${
+            className={`pb-4 pt-1 whitespace-nowrap transition-all relative ${
               activeTab === "faqs"
                 ? "text-primary after:absolute after:bottom-0 after:left-0 after:right-0 after:h-0.5 after:bg-primary"
                 : "text-muted hover:text-primary"
@@ -527,7 +565,7 @@ export default function ProductInfoSection({
             <div className="space-y-4 text-xs sm:text-sm text-neutral-600 leading-relaxed">
               {product.descriptionHtml ? (
                 <div
-                  className="prose prose-sm max-w-none text-neutral-600"
+                  className="product-description max-w-none text-neutral-600"
                   dangerouslySetInnerHTML={{ __html: product.descriptionHtml }}
                 />
               ) : (
@@ -639,15 +677,16 @@ export default function ProductInfoSection({
         </div>
       </div>
       {/* Mobile Sticky Bottom Purchase Bar */}
-      <div className="fixed bottom-0 inset-x-0 z-40 lg:hidden bg-[#FAF7F2]/95 backdrop-blur-md border-t border-[#EAE1D6] px-4 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] shadow-[0_-6px_20px_rgba(44,32,20,0.08)]">
+      <div
+        data-mobile-buy-bar
+        className="fixed bottom-0 inset-x-0 z-40 lg:hidden bg-[#FAF7F2] border-t border-[#EAE1D6] px-4 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] shadow-[0_-6px_20px_rgba(44,32,20,0.08)]">
         <div className="flex items-center gap-2.5 max-w-lg mx-auto">
           <div className="shrink-0 pr-1">
             <p className="text-[10px] uppercase tracking-wider text-[#8E8377] font-semibold">
               Total
             </p>
             <p className="text-base font-bold text-[#2E251F] leading-tight">
-              {currency}
-              {(currentPrice * quantity).toLocaleString()}
+              {formatMoney(currentPrice * quantity, currencyCode)}
             </p>
           </div>
 
@@ -668,10 +707,10 @@ export default function ProductInfoSection({
             <button
               type="button"
               onClick={handleBuyNow}
-              disabled={isLoading}
+              disabled={isLoading || isBuyingNow}
               className="min-h-[44px] bg-[#C85A32] hover:bg-[#B24D28] active:scale-[0.98] disabled:opacity-55 text-white rounded-full font-semibold text-xs sm:text-sm px-4 shrink-0 transition-all shadow-sm"
             >
-              Buy Now
+              {isBuyingNow ? "Redirecting..." : "Buy Now"}
             </button>
           )}
         </div>

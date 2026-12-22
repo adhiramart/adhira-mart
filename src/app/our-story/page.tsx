@@ -37,7 +37,7 @@ const HIGHLIGHTS = [
 
 export default function OurStoryPage() {
   return (
-    <main className="min-h-screen bg-[#FAF7F2] text-[#2E251F]">
+    <div className="min-h-screen bg-[#FAF7F2] text-[#2E251F]">
       {/* Top Hero Split */}
       <section className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-10 pt-8 sm:pt-12 pb-12 sm:pb-20">
         {/* Breadcrumb */}
@@ -186,6 +186,6 @@ export default function OurStoryPage() {
           </div>
         </div>
       </section>
-    </main>
+    </div>
   );
 }

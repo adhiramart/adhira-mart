@@ -5,6 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useCart } from "@/modules/context/CartContext";
+import { useBodyScrollLock } from "@/modules/hooks/useBodyScrollLock";
 import type { ShopifyCollection } from "@/lib/products";
 
 interface CategoryItem {
@@ -44,6 +45,7 @@ export default function Navbar({ initialCollections = [] }: NavbarProps) {
   const [isAllMenuOpen, setIsAllMenuOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [fetchedCollections, setFetchedCollections] = useState<ShopifyCollection[]>([]);
+  const [isHeaderHidden, setIsHeaderHidden] = useState(false);
 
   const accountRef = useRef<HTMLDivElement>(null);
   const allMenuRef = useRef<HTMLDivElement>(null);
@@ -75,14 +77,21 @@ export default function Navbar({ initialCollections = [] }: NavbarProps) {
   const allCategories = useMemo<CategoryItem[]>(() => {
     if (collections.length === 0) return FALLBACK_ALL_CATEGORIES;
 
+    // Dedupe by URL *and* by visible name: Shopify can have collections whose handle
+    // differs from our hard-coded links but whose title is the same (e.g. "Best Selling").
+    const normalize = (label: string) => label.toLowerCase().replace(/[^a-z0-9]/g, "");
     const merged = new Map<string, CategoryItem>();
+    const seenLabels = new Set<string>();
     for (const item of PRIMARY_CATEGORIES) {
       merged.set(item.href, item);
+      seenLabels.add(normalize(item.label));
     }
     for (const col of collections) {
       const href = `/collections/${col.handle}`;
-      if (!merged.has(href)) {
+      const key = normalize(col.title);
+      if (!merged.has(href) && !seenLabels.has(key)) {
         merged.set(href, { label: col.title, href });
+        seenLabels.add(key);
       }
     }
     if (!merged.has("/collections/all")) {
@@ -96,7 +105,7 @@ export default function Navbar({ initialCollections = [] }: NavbarProps) {
 
   // Close popovers on outside click or Escape key
   useEffect(() => {
-    function handleClickOutside(event: MouseEvent) {
+    function handleClickOutside(event: PointerEvent) {
       const target = event.target as Node;
       if (accountRef.current && !accountRef.current.contains(target)) {
         setIsAccountOpen(false);
@@ -114,25 +123,62 @@ export default function Navbar({ initialCollections = [] }: NavbarProps) {
       }
     }
 
-    document.addEventListener("mousedown", handleClickOutside);
+    document.addEventListener("pointerdown", handleClickOutside);
     window.addEventListener("keydown", handleKeyDown);
     return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("pointerdown", handleClickOutside);
       window.removeEventListener("keydown", handleKeyDown);
     };
   }, []);
 
   // Lock body scroll when mobile navigation drawer is open
+  useBodyScrollLock(isMobileMenuOpen);
+
+  // On phones/tablets the header (logo + search + categories) is tall, so slide it
+  // away while scrolling down and bring it back as soon as the user scrolls up.
   useEffect(() => {
-    if (isMobileMenuOpen) {
-      document.body.style.overflow = "hidden";
-    } else {
-      document.body.style.overflow = "";
-    }
-    return () => {
-      document.body.style.overflow = "";
+    const mobileQuery = window.matchMedia("(max-width: 1023.98px)");
+    let lastY = window.scrollY;
+    let ticking = false;
+
+    const update = () => {
+      ticking = false;
+      const y = window.scrollY;
+      const delta = y - lastY;
+
+      if (!mobileQuery.matches || y < 120) {
+        setIsHeaderHidden(false);
+      } else if (delta > 6) {
+        setIsHeaderHidden(true);
+        // Close any open dropdowns as the header slides out of view
+        setIsAccountOpen(false);
+        setIsAllMenuOpen(false);
+      } else if (delta < -6) {
+        setIsHeaderHidden(false);
+      }
+
+      if (Math.abs(delta) > 6) lastY = y;
     };
-  }, [isMobileMenuOpen]);
+
+    const onScroll = () => {
+      if (!ticking) {
+        ticking = true;
+        window.requestAnimationFrame(update);
+      }
+    };
+
+    const onQueryChange = () => {
+      if (!mobileQuery.matches) setIsHeaderHidden(false);
+    };
+
+    window.addEventListener("scroll", onScroll, { passive: true });
+    mobileQuery.addEventListener("change", onQueryChange);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      mobileQuery.removeEventListener("change", onQueryChange);
+    };
+  }, []);
+
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -145,8 +191,15 @@ export default function Navbar({ initialCollections = [] }: NavbarProps) {
 
   const totalItems = cart?.totalQuantity ?? 0;
 
+  const headerHidden = isHeaderHidden && !isMobileMenuOpen;
+
   return (
-    <header className="sticky top-0 z-50 w-full bg-[#FAF7F2]/95 backdrop-blur-md border-b border-[#EDE6DC]/80">
+    <>
+    <header
+      className={`sticky top-0 z-50 w-full bg-[#FAF7F2] lg:bg-[#FAF7F2]/95 lg:backdrop-blur-md border-b border-[#EDE6DC]/80 transition-transform duration-300 ease-out motion-reduce:transition-none ${
+        headerHidden ? "-translate-y-full" : "translate-y-0"
+      }`}
+    >
       <div className="max-w-[1320px] mx-auto px-3 sm:px-6 lg:px-8 pt-3 pb-3 sm:pt-3.5 sm:pb-3.5">
         {/* Top Floating Pill Navigation Bar */}
         <nav
@@ -217,7 +270,8 @@ export default function Navbar({ initialCollections = [] }: NavbarProps) {
               className="w-full h-[42px] sm:h-[44px] bg-[#E7DFD5] rounded-full flex items-center pl-5 pr-1.5 gap-2 transition-all focus-within:ring-2 focus-within:ring-[#845731]/25 focus-within:bg-[#E4DBD0]"
             >
               <input
-                type="text"
+                type="search"
+                enterKeyHint="search"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search ceramics, skincare, home decor..."
@@ -386,7 +440,8 @@ export default function Navbar({ initialCollections = [] }: NavbarProps) {
             className="w-full h-11 bg-[#E7DFD5] rounded-full flex items-center pl-4 pr-1.5 gap-2 focus-within:ring-2 focus-within:ring-[#845731]/25"
           >
             <input
-              type="text"
+              type="search"
+              enterKeyHint="search"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search ceramics, skincare, home decor..."
@@ -438,7 +493,7 @@ export default function Navbar({ initialCollections = [] }: NavbarProps) {
         </div>
 
         {/* Bottom Category Pills Row + "All" Dropdown */}
-        <div className="mt-2.5 sm:mt-3 flex items-center justify-start lg:justify-center overflow-x-auto no-scrollbar lg:overflow-visible pb-0.5 lg:pb-0">
+        <div className="mt-2.5 sm:mt-3 flex items-center justify-start lg:justify-center overflow-x-auto overscroll-x-contain no-scrollbar lg:overflow-visible pb-0.5 lg:pb-0 -mx-3 px-3 sm:mx-0 sm:px-0">
           <div className="flex items-center gap-2 w-max lg:w-auto lg:mx-0">
             {PRIMARY_CATEGORIES.map((category) => (
               <Link
@@ -519,8 +574,11 @@ export default function Navbar({ initialCollections = [] }: NavbarProps) {
           </div>
         </div>
       </div>
+    </header>
 
-      {/* Mobile Full-Height Drawer Menu */}
+      {/* Mobile Full-Height Drawer Menu.
+          Rendered outside <header>: the header's transform/backdrop-filter would otherwise
+          become the containing block and clip this fixed overlay to the header's box. */}
       {isMobileMenuOpen && (
         <div
           className="fixed inset-0 z-[60] lg:hidden flex"
@@ -529,10 +587,11 @@ export default function Navbar({ initialCollections = [] }: NavbarProps) {
           aria-label="Mobile Navigation"
         >
           <div
-            className="fixed inset-0 bg-black/45 backdrop-blur-xs transition-opacity"
+            className="fixed inset-0 bg-black/45 animate-fade-in"
             onClick={() => setIsMobileMenuOpen(false)}
+            aria-hidden="true"
           />
-          <div className="relative w-[84%] max-w-sm bg-[#FAF7F2] h-full shadow-2xl p-5 pb-[calc(1.5rem+env(safe-area-inset-bottom))] flex flex-col gap-5 overflow-y-auto border-r border-[#E6DDD2]">
+          <div className="relative w-[84%] max-w-sm bg-[#FAF7F2] h-full shadow-2xl p-5 pt-[calc(1.25rem+env(safe-area-inset-top))] pb-[calc(1.5rem+env(safe-area-inset-bottom))] flex flex-col gap-5 overflow-y-auto overscroll-contain border-r border-[#E6DDD2] animate-slide-in-left">
             <div className="flex items-center justify-between pb-3 border-b border-[#EAE2D7]">
               <Link
                 href="/"
@@ -618,6 +677,6 @@ export default function Navbar({ initialCollections = [] }: NavbarProps) {
           </div>
         </div>
       )}
-    </header>
+    </>
   );
 }

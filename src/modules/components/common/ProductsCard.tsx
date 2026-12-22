@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ShopifyProduct } from "@/lib/products";
 import { useCart } from "@/modules/context/CartContext";
+import { formatMoney } from "@/modules/utils/money";
 
 interface ProductsCardProps {
   product: ShopifyProduct;
@@ -14,13 +15,6 @@ interface ProductsCardProps {
   rating?: string;
   reviewCount?: string;
 }
-
-const CURRENCY_SYMBOLS: Record<string, string> = {
-  INR: "₹",
-  USD: "$",
-  EUR: "€",
-  GBP: "£",
-};
 
 export default function ProductsCard({
   product,
@@ -36,8 +30,6 @@ export default function ProductsCard({
 
   const primaryImage = product.featuredImage;
   const minPrice = product.priceRange.minVariantPrice;
-  const currency =
-    CURRENCY_SYMBOLS[minPrice.currencyCode] || `${minPrice.currencyCode} `;
   const currentPrice = parseFloat(minPrice.amount);
 
   const firstVariant = product.variants?.nodes?.[0];
@@ -142,19 +134,13 @@ export default function ProductsCard({
         </div>
 
         {/* Price & Compare-At Price */}
-        <div className="flex items-baseline gap-1.5 sm:gap-2 mb-3 sm:mb-4">
+        <div className="flex items-baseline flex-wrap gap-x-1.5 sm:gap-x-2 mb-3 sm:mb-4">
           <span className="text-[15px] sm:text-[17px] font-bold text-[#2E251F]">
-            {currency}
-            {Number.isInteger(currentPrice)
-              ? currentPrice.toLocaleString()
-              : currentPrice.toFixed(2)}
+            {formatMoney(currentPrice, minPrice.currencyCode)}
           </span>
           {compareAtPrice > currentPrice && (
             <span className="text-[11px] sm:text-xs text-[#9B9186] line-through">
-              {currency}
-              {Number.isInteger(compareAtPrice)
-                ? compareAtPrice.toLocaleString()
-                : compareAtPrice.toFixed(2)}
+              {formatMoney(compareAtPrice, minPrice.currencyCode)}
             </span>
           )}
         </div>
@@ -164,7 +150,7 @@ export default function ProductsCard({
           type="button"
           onClick={handleAddToCart}
           disabled={isAdding || (firstVariant ? !firstVariant.availableForSale : false)}
-          className="mt-auto w-full min-h-[38px] sm:min-h-[42px] rounded-xl bg-[#845731] hover:bg-[#6E4726] active:scale-[0.98] disabled:opacity-55 text-white font-medium text-[12px] sm:text-[13px] py-2 sm:py-2.5 px-3 sm:px-4 flex items-center justify-center gap-1.5 sm:gap-2 transition-all cursor-pointer shadow-2xs"
+          className="mt-auto w-full min-h-[40px] sm:min-h-[42px] rounded-xl bg-[#845731] hover:bg-[#6E4726] active:scale-[0.98] disabled:opacity-55 text-white font-medium text-[12px] sm:text-[13px] py-2 sm:py-2.5 px-3 sm:px-4 flex items-center justify-center gap-1.5 sm:gap-2 transition-all cursor-pointer shadow-2xs"
         >
           <svg
             className="w-3.5 h-3.5 shrink-0"

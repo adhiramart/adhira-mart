@@ -111,36 +111,36 @@ export default async function AccountPage() {
       <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-14">
         {/* Top Header Card */}
         <div className="bg-white border border-border/80 rounded-3xl p-6 sm:p-10 mb-8 sm:mb-10 flex flex-col md:flex-row md:items-center justify-between gap-6 shadow-sm">
-          <div className="flex items-center gap-4 sm:gap-6">
+          <div className="flex items-center gap-4 sm:gap-6 min-w-0">
             <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-primary text-white flex items-center justify-center font-black text-2xl sm:text-3xl uppercase tracking-tighter">
               {fullName.charAt(0)}
             </div>
-            <div>
+            <div className="min-w-0">
               <div className="flex items-center gap-2">
                 <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-taupe px-2.5 py-0.5 rounded-full bg-ivory">
                   Verified Member
                 </span>
               </div>
-              <h1 className="text-2xl sm:text-3xl font-black uppercase tracking-tight text-primary mt-1">
+              <h1 className="text-2xl sm:text-3xl font-black uppercase tracking-tight text-primary mt-1 break-words">
                 {fullName}
               </h1>
-              <p className="text-xs sm:text-sm text-muted font-medium mt-0.5">
+              <p className="text-xs sm:text-sm text-muted font-medium mt-0.5 break-all">
                 {email} {phone ? `• ${phone}` : ""}
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="grid grid-cols-2 md:flex items-center gap-3">
             <Link
               href="/"
-              className="px-5 py-2.5 rounded-xl border border-border text-xs font-bold uppercase tracking-wider text-primary hover:bg-secondary transition-colors"
+              className="text-center px-5 py-3 md:py-2.5 rounded-xl border border-border text-xs font-bold uppercase tracking-wider text-primary hover:bg-secondary transition-colors"
             >
               Shop Now
             </Link>
             <Link
               href="/api/auth/logout"
               prefetch={false}
-              className="px-5 py-2.5 rounded-xl bg-primary text-white text-xs font-bold uppercase tracking-wider hover:bg-neutral-800 transition-colors shadow-sm"
+              className="text-center px-5 py-3 md:py-2.5 rounded-xl bg-primary text-white text-xs font-bold uppercase tracking-wider hover:bg-neutral-800 transition-colors shadow-sm"
             >
               Sign Out
             </Link>
@@ -223,6 +223,7 @@ export default async function AccountPage() {
                                 <img
                                   src={item.image.url}
                                   alt={item.image.altText || item.title}
+                                  loading="lazy"
                                   className="w-12 h-12 rounded-lg object-cover bg-ivory border border-black/5 shrink-0"
                                 />
                               ) : (
@@ -270,7 +271,7 @@ export default async function AccountPage() {
                 </div>
                 <div>
                   <span className="text-muted block text-[11px] uppercase tracking-wider">Email Address</span>
-                  <span className="font-semibold text-primary">{email}</span>
+                  <span className="font-semibold text-primary break-all">{email}</span>
                 </div>
                 {phone && (
                   <div>

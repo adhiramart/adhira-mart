@@ -63,12 +63,12 @@ export default function Footer() {
             >
               Shop
             </h3>
-            <ul className="space-y-2.5">
+            <ul className="space-y-1">
               {SHOP_LINKS.map((item) => (
                 <li key={item.label}>
                   <Link
                     href={item.href}
-                    className="text-[13px] text-[#E6D8C9] hover:text-white transition-colors"
+                    className="inline-block py-1 text-[13px] text-[#E6D8C9] hover:text-white transition-colors"
                   >
                     {item.label}
                   </Link>
@@ -85,12 +85,12 @@ export default function Footer() {
             >
               Company
             </h3>
-            <ul className="space-y-2.5">
+            <ul className="space-y-1">
               {COMPANY_LINKS.map((item) => (
                 <li key={item.label}>
                   <Link
                     href={item.href}
-                    className="text-[13px] text-[#E6D8C9] hover:text-white transition-colors"
+                    className="inline-block py-1 text-[13px] text-[#E6D8C9] hover:text-white transition-colors"
                   >
                     {item.label}
                   </Link>
@@ -107,12 +107,12 @@ export default function Footer() {
             >
               The Fine Print
             </h3>
-            <ul className="space-y-2.5">
+            <ul className="space-y-1">
               {FINE_PRINT_LINKS.map((item) => (
                 <li key={item.label}>
                   <Link
                     href={item.href}
-                    className="text-[13px] text-[#E6D8C9] hover:text-white transition-colors"
+                    className="inline-block py-1 text-[13px] text-[#E6D8C9] hover:text-white transition-colors"
                   >
                     {item.label}
                   </Link>
@@ -148,7 +148,7 @@ export default function Footer() {
 
       {/* Bottom Legal Bar */}
       <div className="border-t border-[#916746]/70">
-        <div className="max-w-[1280px] mx-auto px-6 sm:px-10 lg:px-12 py-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-[#D8C6B4]">
+        <div className="max-w-[1280px] mx-auto px-6 sm:px-10 lg:px-12 py-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-[#D8C6B4]">
           <p>&copy; 2026 AdhiraMart. All rights reserved.</p>
           <p className="italic">Breathe in, shop slow.</p>
         </div>

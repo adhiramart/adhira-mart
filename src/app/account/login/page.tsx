@@ -2,6 +2,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { getCustomerSession, getShopifyAuthConfig } from "@/lib/shopify-customer";
 import { redirect } from "next/navigation";
+import { getSafeReturnTo } from "@/lib/safe-redirect";
 
 
 export const metadata = {
@@ -22,12 +23,14 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
 
   // If already logged in, redirect straight to account dashboard
   if (session?.accessToken) {
-    redirect(params.return_to || "/account");
+    redirect(getSafeReturnTo(params.return_to));
   }
 
   // If no error, immediately redirect straight to Shopify Customer Accounts
   if (!params.error) {
-    const returnTo = params.return_to ? `?return_to=${encodeURIComponent(params.return_to)}` : "";
+    const returnTo = params.return_to
+      ? `?return_to=${encodeURIComponent(getSafeReturnTo(params.return_to))}`
+      : "";
     redirect(`/api/auth/login${returnTo}`);
   }
 

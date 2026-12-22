@@ -73,8 +73,8 @@ export default function ProductMobileCarousel({
   return (
     <div className="relative w-full overflow-hidden block lg:hidden">
       {/* Embla Viewport */}
-      <div ref={emblaRef} className="overflow-hidden w-full cursor-grab active:cursor-grabbing">
-        <div className="flex touch-pan-y -ml-3">
+      <div ref={emblaRef} className="overflow-hidden w-full">
+        <div className="flex touch-pan-y touch-pinch-zoom -ml-3">
           {images.map((image, index) => (
             <div
               key={image.id || index}
@@ -91,12 +91,12 @@ export default function ProductMobileCarousel({
                   alt={image.altText || `${productTitle} - image ${index + 1}`}
                   fill
                   priority={index === 0}
-                  className="object-contain p-4 group-hover:scale-105 transition-transform duration-300"
+                  className="object-contain p-4"
                   sizes="(max-width: 1024px) 100vw, 400px"
                 />
 
                 {/* Subtle Tap to Enlarge Indicator */}
-                <div className="absolute bottom-3 right-3 bg-black/40 text-white rounded-full p-2 backdrop-blur-xs opacity-80 group-hover:opacity-100 transition-opacity">
+                <div className="absolute bottom-3 right-3 bg-black/40 text-white rounded-full p-2 opacity-80" aria-hidden="true">
                   <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="2">
                     <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v6m3-3H7" />
                   </svg>
@@ -144,12 +144,16 @@ export default function ProductMobileCarousel({
                 type="button"
                 onClick={() => emblaApi?.scrollTo(idx)}
                 aria-label={`Go to slide ${idx + 1}`}
-                className={`h-2 rounded-full transition-all duration-300 ${
-                  idx === selectedIndex
-                    ? "w-6 bg-[#845731]"
-                    : "w-2 bg-[#D8CCC0] hover:bg-[#B8A899]"
-                }`}
-              />
+                className="py-2 px-0.5 -my-2 flex items-center"
+              >
+                <span
+                  className={`block h-2 rounded-full transition-all duration-300 ${
+                    idx === selectedIndex
+                      ? "w-6 bg-[#845731]"
+                      : "w-2 bg-[#D8CCC0] hover:bg-[#B8A899]"
+                  }`}
+                />
+              </button>
             ))}
           </div>
 

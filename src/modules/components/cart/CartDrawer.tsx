@@ -1,14 +1,15 @@
 "use client";
 
-import React, { useEffect, useRef } from "react";
+import React, { useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useCart } from "@/modules/context/CartContext";
+import { useBodyScrollLock } from "@/modules/hooks/useBodyScrollLock";
+import { formatMoney, getFreeShippingThreshold } from "@/modules/utils/money";
 
 export default function CartDrawer() {
-  const { cart, isOpen, closeCart, updateQuantity, removeItem, isLoading } = useCart();
+  const { cart, isOpen, closeCart, updateQuantity, removeItem, isLoading, error } = useCart();
   const [isCheckingOut, setIsCheckingOut] = React.useState(false);
-  const drawerRef = useRef<HTMLDivElement>(null);
 
   const handleCheckout = async () => {
     if (!cart?.id || isCheckingOut) return;
@@ -37,34 +38,26 @@ export default function CartDrawer() {
     }
   };
 
-  // Close on Escape key and prevent body scroll
+  // Prevent the page behind the drawer from scrolling
+  useBodyScrollLock(isOpen);
+
+  // Close on Escape key
   useEffect(() => {
+    if (!isOpen) return;
     function handleKeyDown(e: KeyboardEvent) {
-      if (e.key === "Escape" && isOpen) {
-        closeCart();
-      }
+      if (e.key === "Escape") closeCart();
     }
-
-    if (isOpen) {
-      document.body.style.overflow = "hidden";
-      window.addEventListener("keydown", handleKeyDown);
-    } else {
-      document.body.style.overflow = "";
-    }
-
-    return () => {
-      document.body.style.overflow = "";
-      window.removeEventListener("keydown", handleKeyDown);
-    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
   }, [isOpen, closeCart]);
 
   if (!isOpen) return null;
 
   const lines = cart?.lines.nodes || [];
   const subtotal = cart?.cost?.subtotalAmount;
-  const currency = subtotal?.currencyCode === "INR" ? "₹" : subtotal?.currencyCode || "₹";
+  const currencyCode = subtotal?.currencyCode || lines[0]?.merchandise.price.currencyCode || "USD";
   const subtotalNum = subtotal ? parseFloat(subtotal.amount) : 0;
-  const freeShippingThreshold = 999;
+  const freeShippingThreshold = getFreeShippingThreshold(currencyCode);
   const progressPercent = Math.min(100, Math.round((subtotalNum / freeShippingThreshold) * 100));
 
   return (
@@ -76,17 +69,15 @@ export default function CartDrawer() {
     >
       {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-black/50 backdrop-blur-xs transition-opacity animate-in fade-in duration-200"
+        className="fixed inset-0 bg-black/50 animate-fade-in"
         onClick={closeCart}
+        aria-hidden="true"
       />
 
       {/* Slide-over panel */}
-      <div
-        ref={drawerRef}
-        className="relative w-full max-w-md bg-[#FAF7F2] h-[100dvh] max-h-[100dvh] shadow-2xl flex flex-col z-10 animate-in slide-in-from-right duration-300"
-      >
+      <div className="relative w-full max-w-md bg-[#FAF7F2] h-[100dvh] max-h-[100dvh] shadow-2xl flex flex-col z-10 animate-slide-in-right">
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-5 border-b border-border bg-white">
+        <div className="flex items-center justify-between px-4 sm:px-6 py-4 sm:py-5 pt-[calc(1rem+env(safe-area-inset-top))] sm:pt-5 border-b border-border bg-white">
           <div className="flex items-center gap-2">
             <h2 className="font-editorial text-xl font-bold tracking-tight text-primary">Your Cart</h2>
             {cart && cart.totalQuantity > 0 && (
@@ -98,7 +89,7 @@ export default function CartDrawer() {
           <button
             type="button"
             onClick={closeCart}
-            className="p-2 -mr-2 text-muted-light hover:text-primary rounded-full hover:bg-secondary transition-colors"
+            className="w-11 h-11 -mr-2 flex items-center justify-center text-muted-light hover:text-primary rounded-full hover:bg-secondary transition-colors"
             aria-label="Close cart"
           >
             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="2">
@@ -108,12 +99,12 @@ export default function CartDrawer() {
         </div>
 
         {/* Free shipping bar */}
-        <div className="bg-[#F4EFE7] px-6 py-3 border-b border-border/60">
-          <div className="flex justify-between items-center text-xs font-medium text-muted mb-1.5">
+        <div className="bg-[#F4EFE7] px-4 sm:px-6 py-3 border-b border-border/60">
+          <div className="flex justify-between items-center gap-3 text-xs font-medium text-muted mb-1.5">
             <span>
               {subtotalNum >= freeShippingThreshold
                 ? "🎉 You've unlocked Free Express Shipping!"
-                : `Add ${currency}${(freeShippingThreshold - subtotalNum).toFixed(0)} more for Free Shipping`}
+                : `Add ${formatMoney(Math.ceil(freeShippingThreshold - subtotalNum), currencyCode)} more for Free Shipping`}
             </span>
             <span>{progressPercent}%</span>
           </div>
@@ -126,7 +117,12 @@ export default function CartDrawer() {
         </div>
 
         {/* Cart items list */}
-        <div className="flex-1 min-h-0 overflow-y-auto p-5 sm:p-6 space-y-4">
+        <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-4 sm:p-6 space-y-3 sm:space-y-4">
+          {error && (
+            <p role="alert" className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-medium">
+              {error}
+            </p>
+          )}
           {lines.length === 0 ? (
             <div className="h-full flex flex-col items-center justify-center text-center py-12">
               <div className="w-16 h-16 rounded-full bg-secondary flex items-center justify-center text-muted mb-4">
@@ -155,7 +151,7 @@ export default function CartDrawer() {
               return (
                 <div
                   key={line.id}
-                  className="flex gap-4 p-3.5 rounded-2xl border border-border/80 bg-white hover:border-border transition-colors"
+                  className="flex gap-3 sm:gap-4 p-3 sm:p-3.5 rounded-2xl border border-border/80 bg-white hover:border-border transition-colors"
                 >
                   {/* Thumbnail */}
                   <div className="relative w-20 h-20 rounded-xl overflow-hidden bg-[#FAF6F0] border border-[#EAE1D6] shrink-0 flex items-center justify-center">
@@ -187,8 +183,8 @@ export default function CartDrawer() {
                           type="button"
                           onClick={() => removeItem(line.id)}
                           disabled={isLoading}
-                          className="text-muted-light hover:text-red-500 p-1 transition-colors"
-                          aria-label="Remove item"
+                          className="w-9 h-9 -mt-1.5 -mr-1.5 shrink-0 flex items-center justify-center rounded-full text-muted-light hover:text-red-500 hover:bg-rose-50 disabled:opacity-50 transition-colors"
+                          aria-label={`Remove ${merchandise.product.title}`}
                         >
                           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="2">
                             <path strokeLinecap="round" strokeLinejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
@@ -201,8 +197,7 @@ export default function CartDrawer() {
                       )}
 
                       <p className="text-xs font-semibold text-primary mt-1">
-                        {currency}
-                        {unitPrice.toLocaleString()}
+                        {formatMoney(unitPrice, merchandise.price.currencyCode)}
                       </p>
                     </div>
 
@@ -233,8 +228,7 @@ export default function CartDrawer() {
                       </div>
 
                       <span className="text-sm font-black text-primary">
-                        {currency}
-                        {lineTotal.toLocaleString()}
+                        {formatMoney(lineTotal, line.cost.totalAmount.currencyCode)}
                       </span>
                     </div>
                   </div>
@@ -246,13 +240,12 @@ export default function CartDrawer() {
 
         {/* Footer */}
         {lines.length > 0 && (
-          <div className="p-5 sm:p-6 pb-[calc(1.25rem+env(safe-area-inset-bottom))] border-t border-border bg-white space-y-4">
+          <div className="p-4 sm:p-6 pb-[calc(1rem+env(safe-area-inset-bottom))] border-t border-border bg-white space-y-4">
             <div className="space-y-1.5">
               <div className="flex justify-between text-sm text-muted">
                 <span>Subtotal</span>
                 <span className="font-semibold text-primary">
-                  {currency}
-                  {subtotalNum.toLocaleString()}
+                  {formatMoney(subtotalNum, currencyCode)}
                 </span>
               </div>
               <div className="flex justify-between text-sm text-muted">
@@ -261,10 +254,7 @@ export default function CartDrawer() {
               </div>
               <div className="flex justify-between text-base font-black text-primary pt-2 border-t border-border">
                 <span>Estimated Total</span>
-                <span>
-                  {currency}
-                  {subtotalNum.toLocaleString()}
-                </span>
+                <span>{formatMoney(subtotalNum, currencyCode)}</span>
               </div>
             </div>
 
@@ -273,7 +263,7 @@ export default function CartDrawer() {
                 type="button"
                 onClick={handleCheckout}
                 disabled={isCheckingOut || isLoading}
-                className="w-full bg-primary hover:bg-neutral-800 disabled:opacity-60 disabled:cursor-not-allowed text-white font-bold py-4 rounded-full flex items-center justify-center gap-2 transition-all shadow-md active:scale-[0.99] text-center"
+                className="w-full bg-primary hover:bg-neutral-800 disabled:opacity-60 disabled:cursor-not-allowed text-white font-bold py-3.5 sm:py-4 rounded-full flex items-center justify-center gap-2 transition-all shadow-md active:scale-[0.99] text-center"
               >
                 {isCheckingOut ? (
                   <>

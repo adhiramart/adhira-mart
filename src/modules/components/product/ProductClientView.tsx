@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useMemo, useEffect } from "react";
+import React, { useState, useMemo, useEffect, useCallback } from "react";
 import Link from "next/link";
 import { ShopifyProductDetail, ShopifyProductVariant } from "@/lib/products";
 import ProductGalleryDesktop from "./ProductGalleryDesktop";
@@ -48,6 +48,8 @@ export default function ProductClientView({ product }: ProductClientViewProps) {
     setIsLightboxOpen(true);
   };
 
+  const handleCloseLightbox = useCallback(() => setIsLightboxOpen(false), []);
+
   // Scroll to top on product change
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "instant" });
@@ -56,7 +58,7 @@ export default function ProductClientView({ product }: ProductClientViewProps) {
   return (
     <>
       {/* Top Breadcrumb Navigation (Across both columns as shown in reference) */}
-      <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs sm:text-sm text-neutral-500 font-medium mb-6 sm:mb-8 flex-wrap">
+      <nav aria-label="Breadcrumb" className="flex items-center gap-x-2 gap-y-1 text-xs sm:text-sm text-neutral-500 font-medium mb-4 sm:mb-8 flex-wrap min-w-0">
         <Link href="/" className="hover:text-primary transition-colors">
           Home
         </Link>
@@ -71,11 +73,11 @@ export default function ProductClientView({ product }: ProductClientViewProps) {
           </>
         )}
         <span>&rsaquo;</span>
-        <span className="text-primary font-bold truncate max-w-[200px] sm:max-w-md">{product.title}</span>
+        <span className="text-primary font-bold truncate max-w-full sm:max-w-md">{product.title}</span>
       </nav>
 
       {/* Two-Column Layout */}
-      <div className="w-full flex flex-col lg:flex-row items-start gap-6 sm:gap-8 lg:gap-10 xl:gap-14 pb-24 lg:pb-0">
+      <div className="w-full flex flex-col lg:flex-row items-start gap-6 sm:gap-8 lg:gap-10 xl:gap-14">
         {/* Left Column: Dedicated Product Gallery Container */}
         <div className="w-full lg:w-[48%] xl:w-[46%] shrink-0 lg:sticky lg:top-28">
           {/* Mobile Embla Touch Carousel (hidden on lg+) */}
@@ -111,8 +113,8 @@ export default function ProductClientView({ product }: ProductClientViewProps) {
         images={allImages}
         currentIndex={lightboxIndex}
         productTitle={product.title}
-        onClose={() => setIsLightboxOpen(false)}
-        onNavigate={(newIdx) => setLightboxIndex(newIdx)}
+        onClose={handleCloseLightbox}
+        onNavigate={setLightboxIndex}
       />
     </>
   );

@@ -16,7 +16,7 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
   const products = await getProductsByCollection(category).catch(() => []);
 
   return (
-    <main className="min-h-screen py-8 sm:py-12 px-3.5 sm:px-6 lg:px-8 bg-[#FAF7F2] text-[#2E251F]">
+    <div className="min-h-screen py-8 sm:py-12 px-3.5 sm:px-6 lg:px-8 bg-[#FAF7F2] text-[#2E251F]">
       <div className="max-w-[1440px] mx-auto">
         <nav
           aria-label="Breadcrumb"
@@ -72,6 +72,6 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
           </div>
         )}
       </div>
-    </main>
+    </div>
   );
 }

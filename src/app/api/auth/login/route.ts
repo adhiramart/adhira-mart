@@ -8,11 +8,12 @@ import {
   getRedirectUri,
   getShopifyAuthConfig,
 } from "@/lib/shopify-customer";
+import { getSafeReturnTo } from "@/lib/safe-redirect";
 
 export async function GET(request: NextRequest) {
   const { clientId, appUrl } = getShopifyAuthConfig();
   const searchParams = request.nextUrl.searchParams;
-  const returnTo = searchParams.get("return_to") || "/account";
+  const returnTo = getSafeReturnTo(searchParams.get("return_to"));
 
   const host = request.headers.get("x-forwarded-host") || request.headers.get("host") || "localhost:3000";
   const protocol = request.headers.get("x-forwarded-proto") || (host.includes("localhost") ? "http" : "https");

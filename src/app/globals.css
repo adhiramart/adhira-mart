@@ -130,3 +130,148 @@ body {
   overflow-x: clip;
   -webkit-tap-highlight-color: rgba(132, 87, 49, 0.12);
 }
+
+html {
+  /* Stop iOS from inflating font sizes when rotating to landscape */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+/* Removes the double-tap-to-zoom delay on interactive elements */
+a,
+button,
+summary,
+label,
+input,
+select,
+textarea {
+  touch-action: manipulation;
+}
+
+/* ---------- Overlay / drawer animations ---------- */
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes slide-in-right {
+  from {
+    transform: translate3d(100%, 0, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes slide-in-left {
+  from {
+    transform: translate3d(-100%, 0, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes slide-up {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.animate-fade-in {
+  animation: fade-in 200ms ease-out both;
+}
+
+.animate-slide-in-right {
+  animation: slide-in-right 300ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: transform;
+}
+
+.animate-slide-in-left {
+  animation: slide-in-left 300ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: transform;
+}
+
+.animate-slide-up {
+  animation: slide-up 220ms ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-in,
+  .animate-slide-in-right,
+  .animate-slide-in-left,
+  .animate-slide-up {
+    animation: none;
+  }
+}
+
+/* ---------- Product description (Shopify rich text HTML) ---------- */
+.product-description {
+  overflow-wrap: anywhere;
+}
+
+.product-description > * + * {
+  margin-top: 0.75em;
+}
+
+.product-description img,
+.product-description video,
+.product-description iframe {
+  max-width: 100%;
+  height: auto;
+  border-radius: 0.75rem;
+}
+
+.product-description table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+  border-collapse: collapse;
+}
+
+.product-description th,
+.product-description td {
+  border: 1px solid var(--border);
+  padding: 0.4rem 0.6rem;
+  text-align: left;
+}
+
+.product-description ul {
+  list-style: disc;
+  padding-left: 1.25rem;
+}
+
+.product-description ol {
+  list-style: decimal;
+  padding-left: 1.25rem;
+}
+
+.product-description h1,
+.product-description h2,
+.product-description h3,
+.product-description h4 {
+  font-weight: 700;
+  color: var(--primary);
+}
+
+.product-description a {
+  color: var(--brand);
+  text-decoration: underline;
+}
+
+/* ---------- Mobile sticky purchase bar ---------- */
+/* Reserve room at the bottom of the page (incl. footer) so the fixed bar never hides content */
+@media (max-width: 1023.98px) {
+  body:has([data-mobile-buy-bar]) {
+    padding-bottom: calc(76px + env(safe-area-inset-bottom));
+  }
+}

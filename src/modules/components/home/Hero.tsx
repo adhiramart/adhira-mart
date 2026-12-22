@@ -222,8 +222,8 @@ export default function Hero() {
         onBlurCapture={resumeAutoplay}
         className="relative w-full bg-[#2A1F17] select-none"
       >
-        <div ref={emblaRef} className="overflow-hidden w-full touch-pan-y">
-          <div className="flex">
+        <div ref={emblaRef} className="overflow-hidden w-full">
+          <div className="flex touch-pan-y touch-pinch-zoom">
             {HERO_SLIDES.map((slide, index) => {
               const HeadingTag = index === 0 ? "h1" : "h2";
               const isActive = index === selectedIndex;

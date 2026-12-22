@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { exchangeCodeForTokens, getAppBaseUrl, getRedirectUri } from "@/lib/shopify-customer";
+import { getSafeReturnTo } from "@/lib/safe-redirect";
 
 export async function GET(request: NextRequest) {
   const searchParams = request.nextUrl.searchParams;
@@ -18,7 +19,7 @@ export async function GET(request: NextRequest) {
   const cookieStore = await cookies();
   const savedState = cookieStore.get("shopify_auth_state")?.value;
   const codeVerifier = cookieStore.get("shopify_auth_verifier")?.value;
-  const returnTo = cookieStore.get("shopify_auth_return_to")?.value || "/account";
+  const returnTo = getSafeReturnTo(cookieStore.get("shopify_auth_return_to")?.value);
 
   // Clean up temporary auth cookies
   cookieStore.delete("shopify_auth_state");

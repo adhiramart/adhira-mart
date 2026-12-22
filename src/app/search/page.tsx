@@ -60,7 +60,8 @@ async function SearchResults({
           className="max-w-xl h-11 bg-[#E7DFD5] rounded-full flex items-center pl-4 pr-1.5 gap-2"
         >
           <input
-            type="text"
+            type="search"
+            enterKeyHint="search"
             name="q"
             defaultValue={query}
             placeholder="Search ceramics, skincare, home decor..."
@@ -178,7 +179,7 @@ function SearchSkeleton() {
 
 export default function SearchPage({ searchParams }: SearchPageProps) {
   return (
-    <main className="min-h-screen bg-[#FAF7F2] text-[#2E251F] py-8 sm:py-12 px-3.5 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-[#FAF7F2] text-[#2E251F] py-8 sm:py-12 px-3.5 sm:px-6 lg:px-8">
       <div className="max-w-[1440px] mx-auto">
         <nav
           aria-label="Breadcrumb"
@@ -195,6 +196,6 @@ export default function SearchPage({ searchParams }: SearchPageProps) {
           <SearchResults searchParams={searchParams} />
         </Suspense>
       </div>
-    </main>
+    </div>
   );
 }

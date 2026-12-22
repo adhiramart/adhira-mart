@@ -1,6 +1,6 @@
 "use client";
 
-import React, { createContext, useContext, useState, useEffect, useCallback } from "react";
+import React, { createContext, useContext, useState, useEffect, useCallback, useMemo } from "react";
 import { ShopifyCart } from "@/lib/cart";
 
 interface CartContextType {
@@ -34,11 +34,13 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ action: "get", cartId: savedCartId }),
       })
-        .then((res) => res.json())
-        .then((data) => {
+        .then(async (res) => {
+          const data = await res.json().catch(() => ({}));
           if (data.cart) {
             setCart(data.cart);
-          } else {
+          } else if (res.ok) {
+            // Only forget the cart when Shopify says it no longer exists —
+            // not on a temporary network/server error.
             localStorage.removeItem(CART_STORAGE_KEY);
           }
         })
@@ -48,7 +50,10 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
-  const openCart = useCallback(() => setIsOpen(true), []);
+  const openCart = useCallback(() => {
+    setError(null);
+    setIsOpen(true);
+  }, []);
   const closeCart = useCallback(() => setIsOpen(false), []);
 
   const addToCart = useCallback(
@@ -117,6 +122,9 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         });
 
         const data = await res.json();
+        if (!res.ok || data.error) {
+          throw new Error(data.error || "Couldn't update the quantity. Please try again.");
+        }
         if (data.cart) {
           setCart(data.cart);
         }
@@ -148,6 +156,9 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         });
 
         const data = await res.json();
+        if (!res.ok || data.error) {
+          throw new Error(data.error || "Couldn't remove the item. Please try again.");
+        }
         if (data.cart) {
           setCart(data.cart);
         }
@@ -161,20 +172,24 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     [cart]
   );
 
+  // Stable context value so every product card doesn't re-render on unrelated parent renders
+  const value = useMemo(
+    () => ({
+      cart,
+      isOpen,
+      isLoading,
+      error,
+      openCart,
+      closeCart,
+      addToCart,
+      updateQuantity,
+      removeItem,
+    }),
+    [cart, isOpen, isLoading, error, openCart, closeCart, addToCart, updateQuantity, removeItem]
+  );
+
   return (
-    <CartContext.Provider
-      value={{
-        cart,
-        isOpen,
-        isLoading,
-        error,
-        openCart,
-        closeCart,
-        addToCart,
-        updateQuantity,
-        removeItem,
-      }}
-    >
+    <CartContext.Provider value={value}>
       {children}
     </CartContext.Provider>
   );

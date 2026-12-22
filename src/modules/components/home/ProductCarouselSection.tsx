@@ -142,7 +142,7 @@ export default function ProductCarouselSection({
 
         {/* Embla Carousel Viewport */}
         <div className="overflow-hidden" ref={emblaRef}>
-          <div className="flex -ml-3 sm:-ml-5">
+          <div className="flex touch-pan-y touch-pinch-zoom -ml-3 sm:-ml-5">
             {displayProducts.map((product, idx) => (
               <div
                 key={`${product.id}-${idx}`}

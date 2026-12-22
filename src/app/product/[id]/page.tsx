@@ -49,10 +49,10 @@ export default async function ProductPage({ params }: ProductPageProps) {
   }
 
   return (
-    <main className="min-h-screen bg-[#FAF7F2] py-6 sm:py-10">
+    <div className="min-h-screen bg-[#FAF7F2] py-6 sm:py-10">
       <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-14">
         <ProductClientView product={product} />
       </div>
-    </main>
+    </div>
   );
 }

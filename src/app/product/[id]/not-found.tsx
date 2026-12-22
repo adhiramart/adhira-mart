@@ -2,7 +2,7 @@ import Link from "next/link";
 
 export default function ProductNotFound() {
   return (
-    <main className="min-h-[70vh] flex items-center justify-center bg-[#FAF7F2] px-4 py-16">
+    <div className="min-h-[70vh] flex items-center justify-center bg-[#FAF7F2] px-4 py-16">
       <div className="max-w-md w-full text-center space-y-6">
         <div className="w-20 h-20 mx-auto rounded-3xl bg-[#EDE5DB] flex items-center justify-center text-[#845731]">
           <svg className="w-10 h-10 text-neutral-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="1.5">
@@ -34,6 +34,6 @@ export default function ProductNotFound() {
           </Link>
         </div>
       </div>
-    </main>
+    </div>
   );
 }

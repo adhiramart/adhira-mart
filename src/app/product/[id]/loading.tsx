@@ -1,6 +1,6 @@
 export default function ProductLoading() {
   return (
-    <main className="min-h-screen bg-[#FAF7F2] py-6 sm:py-10 animate-pulse">
+    <div className="min-h-screen bg-[#FAF7F2] py-6 sm:py-10 animate-pulse">
       <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-14">
         {/* Breadcrumb Skeleton */}
         <div className="h-4 w-48 bg-gray-200 rounded mb-8" />
@@ -8,8 +8,8 @@ export default function ProductLoading() {
         {/* 30% / 70% Skeleton Layout */}
         <div className="w-full flex flex-col lg:flex-row items-start gap-8 lg:gap-12 xl:gap-16">
           {/* Left Gallery Skeleton (~30%) */}
-          <div className="w-full lg:w-[32%] xl:w-[30%] shrink-0 space-y-4">
-            <div className="w-full aspect-[4/5] bg-gray-200 rounded-3xl" />
+          <div className="w-full lg:w-[48%] xl:w-[46%] shrink-0 space-y-4">
+            <div className="w-full aspect-square bg-gray-200 rounded-3xl" />
             <div className="hidden lg:grid grid-cols-2 gap-3">
               <div className="aspect-square bg-gray-200 rounded-2xl" />
               <div className="aspect-square bg-gray-200 rounded-2xl" />
@@ -17,7 +17,7 @@ export default function ProductLoading() {
           </div>
 
           {/* Right Product Details Skeleton (~70%) */}
-          <div className="w-full lg:w-[68%] xl:w-[70%] flex-1 space-y-6">
+          <div className="w-full lg:w-[52%] xl:w-[54%] flex-1 space-y-6">
             {/* Title */}
             <div className="h-10 bg-gray-200 rounded-lg w-3/4" />
             {/* Rating & Stock */}
@@ -50,6 +50,6 @@ export default function ProductLoading() {
           </div>
         </div>
       </div>
-    </main>
+    </div>
   );
 }
