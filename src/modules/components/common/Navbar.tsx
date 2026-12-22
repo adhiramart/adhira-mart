@@ -292,7 +292,7 @@ export default function Navbar({ initialCollections = [] }: NavbarProps) {
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search ceramics, skincare, home decor..."
                 aria-label="Search products"
-                className="w-full bg-transparent text-[#2E251F] placeholder:text-[#8E8377] text-[13.5px] sm:text-sm outline-none border-none"
+                className="w-full bg-transparent text-[#2E251F] placeholder:text-[#8E8377] text-[13.5px] sm:text-sm outline-none border-none no-native-search-clear"
               />
 
               {searchQuery && (
@@ -415,7 +415,7 @@ export default function Navbar({ initialCollections = [] }: NavbarProps) {
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search ceramics, skincare, home decor..."
               aria-label="Search products"
-              className="w-full bg-transparent text-[#2E251F] placeholder:text-[#8E8377] text-base sm:text-sm outline-none border-none"
+              className="w-full bg-transparent text-[#2E251F] placeholder:text-[#8E8377] text-base sm:text-sm outline-none border-none no-native-search-clear"
             />
             {searchQuery && (
               <button

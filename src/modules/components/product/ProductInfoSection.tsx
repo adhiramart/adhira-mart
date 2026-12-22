@@ -151,11 +151,11 @@ export default function ProductInfoSection({
     }
   };
 
-  // Pincode delivery estimation
+  // ZIP code delivery estimation (US: 5 digits or ZIP+4)
   const handlePincodeCheck = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!/^\d{6}$/.test(pincode.trim())) {
-      setDeliveryStatus({ ok: false, message: "Please enter a valid 6-digit postal code." });
+    if (!/^\d{5}(-\d{4})?$/.test(pincode.trim())) {
+      setDeliveryStatus({ ok: false, message: "Please enter a valid 5-digit ZIP code." });
       return;
     }
     setDeliveryStatus({
@@ -260,13 +260,7 @@ export default function ProductInfoSection({
         )}
       </div>
 
-      {/* Short Description */}
-      {product.description && (
-        <p className="text-sm sm:text-base text-neutral-600 leading-relaxed max-w-2xl">
-          {product.description}
-        </p>
-      )}
-
+      {/* The full, formatted description lives in the "Product Details" tab below */}
       <hr className="border-border/80 my-1" />
 
       {/* Dynamic Shopify Variant Selectors */}
@@ -479,10 +473,10 @@ export default function ProductInfoSection({
             autoComplete="postal-code"
             enterKeyHint="go"
             value={pincode}
-            onChange={(e) => setPincode(e.target.value.replace(/\D/g, "").slice(0, 6))}
-            placeholder="Enter Postal / Pincode"
-            maxLength={6}
-            aria-label="Postal code"
+            onChange={(e) => setPincode(e.target.value.replace(/[^\d-]/g, "").slice(0, 10))}
+            placeholder="Enter ZIP code"
+            maxLength={10}
+            aria-label="ZIP code"
             className="flex-1 min-w-0 bg-[#FAF7F2] border border-[#EAE1D6] rounded-xl px-4 py-2.5 text-base sm:text-sm text-primary placeholder:text-muted outline-none focus:border-[#845731] transition-colors"
           />
           <button

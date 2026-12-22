@@ -148,6 +148,15 @@ textarea {
   touch-action: manipulation;
 }
 
+/* Search inputs that render their own clear (×) button: hide the browser's built-in one
+   so only a single × is shown. type="search" is kept for the mobile "Search" keyboard key. */
+.no-native-search-clear::-webkit-search-cancel-button,
+.no-native-search-clear::-webkit-search-decoration {
+  -webkit-appearance: none;
+  appearance: none;
+  display: none;
+}
+
 /* ---------- Overlay / drawer animations ---------- */
 @keyframes fade-in {
   from {

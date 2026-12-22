@@ -2,12 +2,14 @@
 
 import React, { useEffect, useCallback, useRef } from "react";
 import Image from "next/image";
-import { ShopifyProductImage } from "@/lib/products";
 import { useBodyScrollLock } from "@/modules/hooks/useBodyScrollLock";
+import type { GalleryItem } from "./productMedia";
+import ProductMediaThumb from "./ProductMediaThumb";
+import ProductVideoPlayer, { ProductExternalVideo, VIDEO_CONTROLS_SELECTOR } from "./ProductVideoPlayer";
 
 interface ProductLightboxProps {
   isOpen: boolean;
-  images: ShopifyProductImage[];
+  items: GalleryItem[];
   currentIndex: number;
   productTitle: string;
   onClose: () => void;
@@ -18,7 +20,7 @@ const SWIPE_THRESHOLD = 50;
 
 export default function ProductLightbox({
   isOpen,
-  images,
+  items,
   currentIndex,
   productTitle,
   onClose,
@@ -27,8 +29,8 @@ export default function ProductLightbox({
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const thumbStripRef = useRef<HTMLDivElement>(null);
   const touchStart = useRef<{ x: number; y: number } | null>(null);
-  const total = images.length;
-  const currentImage = images[currentIndex];
+  const total = items.length;
+  const currentItem = items[currentIndex];
 
   const handlePrev = useCallback(() => {
     if (total <= 1) return;
@@ -81,8 +83,11 @@ export default function ProductLightbox({
 
   // Touch swipe: left/right to change image, swipe down to close
   const handleTouchStart = (e: React.TouchEvent) => {
-    if (e.touches.length !== 1) {
-      touchStart.current = null; // ignore pinch gestures
+    if (
+      e.touches.length !== 1 || // ignore pinch gestures
+      (e.target as Element).closest?.(VIDEO_CONTROLS_SELECTOR) // seeking a video, not swiping
+    ) {
+      touchStart.current = null;
       return;
     }
     touchStart.current = { x: e.touches[0].clientX, y: e.touches[0].clientY };
@@ -104,7 +109,7 @@ export default function ProductLightbox({
     }
   };
 
-  if (!isOpen || !currentImage) return null;
+  if (!isOpen || !currentItem) return null;
 
   return (
     <div
@@ -171,16 +176,32 @@ export default function ProductLightbox({
           className="relative w-full sm:w-[70vw] md:w-[60vw] max-w-[850px] h-full max-h-[82dvh] flex items-center justify-center"
           onClick={(e) => e.stopPropagation()}
         >
-          <Image
-            key={currentImage.url}
-            src={currentImage.url}
-            alt={currentImage.altText || `${productTitle} - Image ${currentIndex + 1}`}
-            fill
-            priority
-            draggable={false}
-            className="object-contain drop-shadow-2xl animate-fade-in"
-            sizes="(max-width: 768px) 100vw, 850px"
-          />
+          {currentItem.kind === "video" ? (
+            <ProductVideoPlayer
+              key={currentItem.id}
+              video={currentItem}
+              productTitle={productTitle}
+              className="rounded-2xl animate-fade-in"
+            />
+          ) : currentItem.kind === "external" ? (
+            <ProductExternalVideo
+              key={currentItem.id}
+              video={currentItem}
+              productTitle={productTitle}
+              className="rounded-2xl"
+            />
+          ) : (
+            <Image
+              key={currentItem.url}
+              src={currentItem.url}
+              alt={currentItem.alt || `${productTitle} - Image ${currentIndex + 1}`}
+              fill
+              priority
+              draggable={false}
+              className="object-contain drop-shadow-2xl animate-fade-in"
+              sizes="(max-width: 768px) 100vw, 850px"
+            />
+          )}
         </div>
 
         {/* Next Button (hidden on phones: swipe instead) */}
@@ -211,13 +232,13 @@ export default function ProductLightbox({
             ref={thumbStripRef}
             className="flex gap-2 sm:gap-3 p-1.5 bg-white/5 rounded-2xl max-w-full overflow-x-auto overscroll-x-contain no-scrollbar"
           >
-            {images.map((img, idx) => (
+            {items.map((item, idx) => (
               <button
-                key={img.id || idx}
+                key={item.id || idx}
                 type="button"
                 data-thumb-index={idx}
                 onClick={() => onNavigate(idx)}
-                aria-label={`Jump to image ${idx + 1}`}
+                aria-label={`Jump to ${item.kind === "image" ? "image" : "video"} ${idx + 1}`}
                 aria-current={idx === currentIndex ? "true" : undefined}
                 className={`relative w-12 h-12 sm:w-16 sm:h-16 rounded-xl overflow-hidden shrink-0 border-2 transition-opacity ${
                   idx === currentIndex
@@ -225,12 +246,12 @@ export default function ProductLightbox({
                     : "border-transparent opacity-50 hover:opacity-80"
                 }`}
               >
-                <Image
-                  src={img.url}
-                  alt={img.altText || `Thumbnail ${idx + 1}`}
-                  fill
-                  className="object-cover"
+                <ProductMediaThumb
+                  item={item}
+                  alt={item.alt || `Thumbnail ${idx + 1}`}
                   sizes="64px"
+                  imageClassName="object-cover"
+                  badgeSize="sm"
                 />
               </button>
             ))}

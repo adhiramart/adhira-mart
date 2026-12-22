@@ -3,26 +3,29 @@
 import React, { useState, useEffect, useCallback } from "react";
 import Image from "next/image";
 import useEmblaCarousel from "embla-carousel-react";
-import { ShopifyProductImage } from "@/lib/products";
+import type { GalleryItem } from "./productMedia";
+import ProductVideoPlayer, { ProductExternalVideo, VIDEO_CONTROLS_SELECTOR } from "./ProductVideoPlayer";
 
 interface ProductMobileCarouselProps {
-  images: ShopifyProductImage[];
+  items: GalleryItem[];
   productTitle: string;
   onImageClick: (index: number) => void;
   selectedImageIndex?: number;
 }
 
 export default function ProductMobileCarousel({
-  images,
+  items,
   productTitle,
   onImageClick,
   selectedImageIndex,
 }: ProductMobileCarouselProps) {
   const [emblaRef, emblaApi] = useEmblaCarousel({
-    loop: images.length > 1,
+    loop: items.length > 1,
     align: "start",
     skipSnaps: false,
     dragFree: false,
+    // Dragging a video's progress bar must seek, not swipe to the next slide
+    watchDrag: (_api, evt) => !(evt.target as Element | null)?.closest?.(VIDEO_CONTROLS_SELECTOR),
   });
 
   const [selectedIndex, setSelectedIndex] = useState(0);
@@ -48,11 +51,11 @@ export default function ProductMobileCarousel({
       emblaApi &&
       typeof selectedImageIndex === "number" &&
       selectedImageIndex >= 0 &&
-      selectedImageIndex < images.length
+      selectedImageIndex < items.length
     ) {
       emblaApi.scrollTo(selectedImageIndex);
     }
-  }, [emblaApi, selectedImageIndex, images.length]);
+  }, [emblaApi, selectedImageIndex, items.length]);
 
   const scrollPrev = useCallback(() => {
     if (emblaApi) emblaApi.scrollPrev();
@@ -64,14 +67,14 @@ export default function ProductMobileCarousel({
 
   // Sliding window of pagination dots centred on the active slide
   const MAX_DOTS = 7;
-  const dotCount = Math.min(images.length, MAX_DOTS);
+  const dotCount = Math.min(items.length, MAX_DOTS);
   const dotStart = Math.min(
     Math.max(0, selectedIndex - Math.floor(MAX_DOTS / 2)),
-    Math.max(0, images.length - MAX_DOTS)
+    Math.max(0, items.length - MAX_DOTS)
   );
   const visibleDots = Array.from({ length: dotCount }, (_, i) => dotStart + i);
 
-  if (images.length === 0) {
+  if (items.length === 0) {
     return (
       <div className="w-full aspect-square bg-white border border-[#EAE1D6] rounded-3xl flex items-center justify-center text-muted">
         No image available
@@ -84,40 +87,54 @@ export default function ProductMobileCarousel({
       {/* Embla Viewport */}
       <div ref={emblaRef} className="overflow-hidden w-full">
         <div className="flex touch-pan-y touch-pinch-zoom -ml-3">
-          {images.map((image, index) => (
+          {items.map((item, index) => (
             <div
-              key={image.id || index}
+              key={item.id || index}
               className="flex-[0_0_100%] min-w-0 pl-3"
             >
-              <button
-                type="button"
-                onClick={() => onImageClick(index)}
-                className="w-full relative aspect-square bg-white border border-[#EAE1D6] rounded-3xl overflow-hidden block text-left focus:outline-none focus:ring-2 focus:ring-[#845731]/40 group"
-                aria-label={`View ${productTitle} image ${index + 1} of ${images.length} full screen`}
-              >
-                <Image
-                  src={image.url}
-                  alt={image.altText || `${productTitle} - image ${index + 1}`}
-                  fill
-                  priority={index === 0}
-                  className="object-contain p-4"
-                  sizes="(max-width: 1024px) 100vw, 400px"
-                />
-
-                {/* Subtle Tap to Enlarge Indicator */}
-                <div className="absolute bottom-3 right-3 bg-black/40 text-white rounded-full p-2 opacity-80" aria-hidden="true">
-                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="2">
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v6m3-3H7" />
-                  </svg>
+              {item.kind === "video" ? (
+                <div className="w-full relative aspect-square border border-[#EAE1D6] rounded-3xl overflow-hidden">
+                  <ProductVideoPlayer
+                    video={item}
+                    productTitle={productTitle}
+                    isActive={index === selectedIndex}
+                  />
                 </div>
-              </button>
+              ) : item.kind === "external" ? (
+                <div className="w-full relative aspect-square border border-[#EAE1D6] rounded-3xl overflow-hidden">
+                  <ProductExternalVideo video={item} productTitle={productTitle} />
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => onImageClick(index)}
+                  className="w-full relative aspect-square bg-white border border-[#EAE1D6] rounded-3xl overflow-hidden block text-left focus:outline-none focus:ring-2 focus:ring-[#845731]/40 group"
+                  aria-label={`View ${productTitle} image ${index + 1} of ${items.length} full screen`}
+                >
+                  <Image
+                    src={item.url}
+                    alt={item.alt || `${productTitle} - image ${index + 1}`}
+                    fill
+                    priority={index === 0}
+                    className="object-contain p-4"
+                    sizes="(max-width: 1024px) 100vw, 400px"
+                  />
+
+                  {/* Subtle Tap to Enlarge Indicator */}
+                  <div className="absolute bottom-3 right-3 bg-black/40 text-white rounded-full p-2 opacity-80" aria-hidden="true">
+                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="2">
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v6m3-3H7" />
+                    </svg>
+                  </div>
+                </button>
+              )}
             </div>
           ))}
         </div>
       </div>
 
       {/* Nav Chevrons (if multiple images) */}
-      {images.length > 1 && (
+      {items.length > 1 && (
         <>
           <button
             type="button"
@@ -143,7 +160,7 @@ export default function ProductMobileCarousel({
       )}
 
       {/* Counter Pill & Dots */}
-      {images.length > 1 && (
+      {items.length > 1 && (
         <div className="mt-3 flex items-center justify-center gap-3 min-w-0">
           {/* Show at most MAX_DOTS dots in a window that follows the active slide,
               so products with many images never overflow the screen width */}
@@ -154,13 +171,13 @@ export default function ProductMobileCarousel({
               const isEdge =
                 (idx === dotStart && dotStart > 0) ||
                 (idx === dotStart + visibleDots.length - 1 &&
-                  dotStart + visibleDots.length < images.length);
+                  dotStart + visibleDots.length < items.length);
               return (
                 <button
                   key={idx}
                   type="button"
                   onClick={() => emblaApi?.scrollTo(idx)}
-                  aria-label={`Go to slide ${idx + 1}`}
+                  aria-label={`Go to slide ${idx + 1}${items[idx]?.kind === "image" ? "" : " (video)"}`}
                   aria-current={isActive ? "true" : undefined}
                   className="py-2 px-0.5 -my-2 flex items-center shrink-0"
                 >
@@ -179,7 +196,7 @@ export default function ProductMobileCarousel({
           </div>
 
           <span className="text-xs font-semibold text-muted shrink-0 tabular-nums">
-            {selectedIndex + 1} / {images.length}
+            {selectedIndex + 1} / {items.length}
           </span>
         </div>
       )}

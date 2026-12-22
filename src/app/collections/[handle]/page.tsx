@@ -15,7 +15,7 @@ export default async function CollectionPage({ params }: CollectionPageProps) {
   const isAllCollection = handle.toLowerCase() === "all";
 
   const products = isAllCollection
-    ? await getProducts().catch(() => [])
+    ? await getProducts(250).catch(() => [])
     : await getProductsByCollection(handle).catch(() => []);
 
   const displayTitle = isAllCollection
@@ -45,7 +45,7 @@ export default async function CollectionPage({ params }: CollectionPageProps) {
           {displayTitle}
         </h1>
         <p className="text-xs sm:text-sm text-[#75695E] mb-8">
-          Showing live products ({products.length})
+          Showing Products ({products.length})
         </p>
 
         {products.length === 0 ? (
@@ -54,7 +54,8 @@ export default async function CollectionPage({ params }: CollectionPageProps) {
               No products in this collection yet
             </h2>
             <p className="text-xs sm:text-sm text-[#75695E]">
-              Explore our full catalog or return home to discover curated best sellers.
+              Explore our full catalog or return home to discover curated best
+              sellers.
             </p>
             <div className="pt-2 flex flex-wrap justify-center gap-3">
               {!isAllCollection && (
@@ -79,7 +80,9 @@ export default async function CollectionPage({ params }: CollectionPageProps) {
               <ProductsCard
                 key={product.id}
                 product={product}
-                badgeLabel={isAllCollection ? undefined : handle.replace(/-/g, " ")}
+                badgeLabel={
+                  isAllCollection ? undefined : handle.replace(/-/g, " ")
+                }
               />
             ))}
           </div>

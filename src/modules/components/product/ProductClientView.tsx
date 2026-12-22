@@ -7,16 +7,15 @@ import ProductGalleryDesktop from "./ProductGalleryDesktop";
 import ProductMobileCarousel from "./ProductMobileCarousel";
 import ProductInfoSection from "./ProductInfoSection";
 import ProductLightbox from "./ProductLightbox";
+import { buildGalleryItems, isSameImageUrl } from "./productMedia";
 
 interface ProductClientViewProps {
   product: ShopifyProductDetail;
 }
 
 export default function ProductClientView({ product }: ProductClientViewProps) {
-  // Extract all product images
-  const allImages = useMemo(() => {
-    return product.images?.nodes || [];
-  }, [product.images]);
+  // Product photos + videos, in the order they were uploaded
+  const galleryItems = useMemo(() => buildGalleryItems(product), [product]);
 
   // Selected variant state (defaults to first variant)
   const [selectedVariant, setSelectedVariant] = useState<ShopifyProductVariant | null>(
@@ -35,7 +34,11 @@ export default function ProductClientView({ product }: ProductClientViewProps) {
     setSelectedVariant(variant);
 
     if (variant.image) {
-      const imgIdx = allImages.findIndex((img) => img.url === variant.image?.url || img.id === variant.image?.id);
+      const imgIdx = galleryItems.findIndex(
+        (item) =>
+          item.kind === "image" &&
+          (isSameImageUrl(item.url, variant.image?.url) || item.id === variant.image?.id)
+      );
       if (imgIdx !== -1) {
         setActiveImageIndex(imgIdx);
       }
@@ -82,7 +85,7 @@ export default function ProductClientView({ product }: ProductClientViewProps) {
         <div className="w-full lg:w-[48%] xl:w-[46%] shrink-0 lg:sticky lg:top-28">
           {/* Mobile Embla Touch Carousel (hidden on lg+) */}
           <ProductMobileCarousel
-            images={allImages}
+            items={galleryItems}
             productTitle={product.title}
             onImageClick={handleOpenLightbox}
             selectedImageIndex={activeImageIndex}
@@ -90,7 +93,7 @@ export default function ProductClientView({ product }: ProductClientViewProps) {
 
           {/* Desktop Gallery: Vertical Thumbnails on Left + Main Preview on Right */}
           <ProductGalleryDesktop
-            images={allImages}
+            items={galleryItems}
             productTitle={product.title}
             onImageClick={handleOpenLightbox}
             selectedImageIndex={activeImageIndex}
@@ -110,7 +113,7 @@ export default function ProductClientView({ product }: ProductClientViewProps) {
       {/* Interactive Full-Screen Lightbox */}
       <ProductLightbox
         isOpen={isLightboxOpen}
-        images={allImages}
+        items={galleryItems}
         currentIndex={lightboxIndex}
         productTitle={product.title}
         onClose={handleCloseLightbox}

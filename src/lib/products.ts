@@ -50,10 +50,11 @@ interface CollectionResponse {
   } | null;
 }
 
-export async function getProducts(): Promise<ShopifyProduct[]> {
+/** Latest products; `limit` defaults to 12 (home page / suggestions), max 250 per Shopify request. */
+export async function getProducts(limit = 12): Promise<ShopifyProduct[]> {
   const query = `
-    query GetProducts {
-      products(first: 12) {
+    query GetProducts($first: Int!) {
+      products(first: $first) {
         nodes {
           id
           title
@@ -92,7 +93,10 @@ export async function getProducts(): Promise<ShopifyProduct[]> {
     }
   `;
 
-  const data = await shopifyFetch<ProductsResponse>({ query });
+  const data = await shopifyFetch<ProductsResponse>({
+    query,
+    variables: { first: Math.min(Math.max(limit, 1), 250) },
+  });
   return data.products.nodes;
 }
 
@@ -158,7 +162,7 @@ async function fetchRawCollectionProducts(handle: string): Promise<ShopifyProduc
     query getCollectionByHandle($handle: String!) {
       collection(handle: $handle) {
         title
-        products(first: 20) {
+        products(first: 100) {
           edges {
             node {
               id
@@ -214,6 +218,7 @@ async function fetchRawCollectionProducts(handle: string): Promise<ShopifyProduc
   }
 }
 
+// Known alternative handles for links whose name can't be matched to a Shopify collection title
 const COLLECTION_HANDLE_ALIASES: Record<string, string[]> = {
   "kitchen-dining": ["kitchen-and-dining", "kitchen"],
   "personal-care": ["personal-care-and-beauty", "skincare"],
@@ -221,23 +226,76 @@ const COLLECTION_HANDLE_ALIASES: Record<string, string[]> = {
   "best-selling": ["best-selling-product", "best-selling-products", "best-sellers"],
   "new-arrivals": ["new-arrival", "new-arrivals-1"],
   trending: ["trending-now", "trending-products"],
-  pets: ["pet", "pet-supplies"],
+  pets: ["pet", "pet-care", "pet-supplies"],
 };
 
-export async function getProductsByCollection(handle: string): Promise<ShopifyProduct[]> {
-  const candidates = [
-    handle,
-    ...(COLLECTION_HANDLE_ALIASES[handle.toLowerCase()] || []),
-  ];
+/** "Kitchen & Dining", "kitchen-and-dining" and "kitchen-dining" all become "kitchendining". */
+function normalizeCollectionName(value: string): string {
+  return value
+    .toLowerCase()
+    .replace(/&|\band\b/g, "")
+    .replace(/[^a-z0-9]/g, "")
+    .replace(/s$/, ""); // "new-arrival" ≈ "New Arrivals", "women" ≈ "womens"
+}
 
-  for (const candidate of candidates) {
-    const products = await fetchRawCollectionProducts(candidate);
-    if (products.length > 0) {
-      return products;
-    }
+interface CollectionHandlesResponse {
+  collections: { nodes: Array<{ handle: string; title: string }> };
+}
+
+/**
+ * Finds Shopify collections whose title or handle matches the requested name.
+ * Lets site links like /collections/best-selling keep working when the Shopify
+ * collection titled "Best Selling" actually has a different handle (e.g. "trending").
+ */
+async function findCollectionHandlesByName(name: string): Promise<string[]> {
+  const target = normalizeCollectionName(name);
+  try {
+    const data = await shopifyFetch<CollectionHandlesResponse>({
+      query: `
+        query CollectionHandles {
+          collections(first: 250) {
+            nodes {
+              handle
+              title
+            }
+          }
+        }
+      `,
+    });
+    return (data?.collections?.nodes || [])
+      .filter(
+        (col) =>
+          normalizeCollectionName(col.title) === target ||
+          normalizeCollectionName(col.handle) === target
+      )
+      .map((col) => col.handle);
+  } catch (error) {
+    console.error("Error looking up collection handles:", error);
+    return [];
   }
+}
 
-  return [];
+export async function getProductsByCollection(handle: string): Promise<ShopifyProduct[]> {
+  const requested = handle.toLowerCase();
+  const tried = new Set<string>();
+
+  const tryHandles = async (candidates: string[]) => {
+    for (const candidate of candidates) {
+      if (tried.has(candidate)) continue;
+      tried.add(candidate);
+      const products = await fetchRawCollectionProducts(candidate);
+      if (products.length > 0) return products;
+    }
+    return null;
+  };
+
+  // 1) the exact handle, 2) a Shopify collection with the same name, 3) known aliases
+  return (
+    (await tryHandles([requested])) ??
+    (await tryHandles(await findCollectionHandlesByName(requested))) ??
+    (await tryHandles(COLLECTION_HANDLE_ALIASES[requested] || [])) ??
+    []
+  );
 }
 
 export interface ShopifyProductImage {
@@ -273,6 +331,51 @@ export interface ShopifyProductOption {
   values: string[];
 }
 
+export interface ShopifyVideoSource {
+  url: string;
+  mimeType: string;
+  format: string;
+  width: number;
+  height: number;
+}
+
+interface ShopifyMediaPreview {
+  url: string;
+  width?: number;
+  height?: number;
+}
+
+/** One entry of a product's media list (images and videos, in the order set in Shopify). */
+export type ShopifyProductMedia =
+  | {
+      mediaContentType: "IMAGE";
+      id: string;
+      alt: string | null;
+      previewImage: ShopifyMediaPreview | null;
+      image: ShopifyProductImage | null;
+    }
+  | {
+      mediaContentType: "VIDEO";
+      id: string;
+      alt: string | null;
+      previewImage: ShopifyMediaPreview | null;
+      sources: ShopifyVideoSource[];
+    }
+  | {
+      mediaContentType: "EXTERNAL_VIDEO";
+      id: string;
+      alt: string | null;
+      previewImage: ShopifyMediaPreview | null;
+      embedUrl: string;
+      host: string;
+    }
+  | {
+      mediaContentType: "MODEL_3D";
+      id: string;
+      alt: string | null;
+      previewImage: ShopifyMediaPreview | null;
+    };
+
 export interface ShopifyProductDetail {
   id: string;
   title: string;
@@ -285,6 +388,9 @@ export interface ShopifyProductDetail {
   tags?: string[];
   images: {
     nodes: ShopifyProductImage[];
+  };
+  media?: {
+    nodes: ShopifyProductMedia[];
   };
   priceRange: {
     minVariantPrice: {
@@ -329,6 +435,40 @@ const PRODUCT_DETAIL_FRAGMENT = `
       altText
       width
       height
+    }
+  }
+  media(first: 50) {
+    nodes {
+      id
+      alt
+      mediaContentType
+      previewImage {
+        url
+        width
+        height
+      }
+      ... on MediaImage {
+        image {
+          id
+          url
+          altText
+          width
+          height
+        }
+      }
+      ... on Video {
+        sources {
+          url
+          mimeType
+          format
+          width
+          height
+        }
+      }
+      ... on ExternalVideo {
+        embedUrl
+        host
+      }
     }
   }
   priceRange {

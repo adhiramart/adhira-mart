@@ -14,7 +14,7 @@ export const metadata: Metadata = {
  */
 const CONTACT_DETAILS = {
   /** e.g. "support@yourdomain.com" */
-  email: "",
+  email: "support@adhiramart.com",
   /** Displayed as written, e.g. "+91 98765 43210" */
   phone: "",
   /** WhatsApp number in international format, digits only, e.g. "919876543210" */
@@ -22,7 +22,7 @@ const CONTACT_DETAILS = {
   /** Multi-line postal address, one line per array item */
   address: [] as string[],
   /** e.g. "Mon – Sat, 10:00 AM – 7:00 PM IST" */
-  hours: "",
+  hours: "24/7 — every day of the year",
 };
 
 type IconName = "mail" | "phone" | "chat" | "pin" | "clock" | "truck" | "return" | "box" | "lock";
